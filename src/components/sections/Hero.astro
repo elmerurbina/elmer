@@ -1,11 +1,9 @@
 ---
-import { Image } from 'astro:assets';
 import Icon from '../ui/Icon.astro';
 import BrandIcon from '../ui/BrandIcon.astro';
-import Placeholder from '../ui/Placeholder.astro';
+import HeroOrbit from '../ui/HeroOrbit.astro';
 import { ui } from '../../data/ui';
 import { profile, links, cvPath } from '../../data/site';
-import { imagesIn } from '../../lib/images';
 import type { Lang } from '../../lib/i18n';
 
 interface Props {
@@ -13,7 +11,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = ui[lang].hero;
-const portrait = imagesIn('portrait')[0];
 const cvHref = cvPath(ui[lang].cv.file);
 ---
 
@@ -81,34 +78,13 @@ const cvHref = cvPath(ui[lang].cv.file);
       </div>
     </div>
 
-    <!-- Portrait -->
+    <!-- Animated monogram: the story from engineer to researcher -->
     <div class="relative mx-auto w-full max-w-sm lg:col-span-4 lg:col-start-9 lg:max-w-none" data-parallax="0.06">
       <div class="relative">
-      <div data-reveal="fade" style="--d:300ms" aria-hidden="true" class="absolute inset-0 translate-x-4 translate-y-4 border border-gold/50 sm:translate-x-5 sm:translate-y-5"></div>
-      {
-        portrait ? (
-          <div class="relative" data-wipe style="--d:250ms">
-            <Image
-              src={portrait.src}
-              alt={t.portraitAlt}
-              widths={[400, 640, 900].filter((w) => w <= portrait.src.width)}
-              sizes="(min-width: 1024px) 30vw, 90vw"
-              loading="eager"
-              fetchpriority="high"
-              class="aspect-[4/5] w-full object-cover object-[50%_35%]"
-            />
-          </div>
-        ) : (
-          <div class="relative" data-reveal="fade" style="--d:250ms">
-            <Placeholder
-              class="aspect-[4/5]"
-              label={profile.name}
-              note={lang === 'en' ? 'Portrait pending' : 'Retrato pendiente'}
-              hint="src/assets/images/portrait/elmer-urbina.jpg"
-            />
-          </div>
-        )
-      }
+        <div data-reveal="fade" style="--d:300ms" aria-hidden="true" class="absolute inset-0 translate-x-4 translate-y-4 border border-gold/50 sm:translate-x-5 sm:translate-y-5"></div>
+        <div class="glass relative aspect-square p-3 sm:p-5">
+          <HeroOrbit stages={ui[lang].about.story} label={ui[lang].about.story.join(' → ')} class="h-full w-full" />
+        </div>
       </div>
       <p data-reveal style="--d:500ms" class="relative mt-10 flex items-center justify-between font-mono text-[0.65rem] tracking-[0.2em] text-muted uppercase">
         <span>{profile.university.replace(' (UNI)', '')}</span>
