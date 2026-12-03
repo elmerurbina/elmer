@@ -1,12 +1,10 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
 import { Image } from 'astro:assets';
 import Icon from '../ui/Icon.astro';
 import BrandIcon from '../ui/BrandIcon.astro';
 import Placeholder from '../ui/Placeholder.astro';
 import { ui } from '../../data/ui';
-import { profile, links } from '../../data/site';
+import { profile, links, cvPath } from '../../data/site';
 import { imagesIn } from '../../lib/images';
 import type { Lang } from '../../lib/i18n';
 
@@ -16,7 +14,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang].hero;
 const portrait = imagesIn('portrait')[0];
-const hasCv = fs.existsSync(path.join(process.cwd(), 'public', links.cv));
+const cvHref = cvPath(ui[lang].cv.file);
 ---
 
 <section id="top" class="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 lg:min-h-svh lg:pt-40">
@@ -69,19 +67,10 @@ const hasCv = fs.existsSync(path.join(process.cwd(), 'public', links.cv));
           {t.ctaProjects}
           <Icon name="ArrowDown" size={16} class="transition-transform duration-500 group-hover:translate-y-0.5" />
         </a>
-        {
-          hasCv ? (
-            <a href={links.cv} download class="btn btn-ghost group">
-              <Icon name="Download" size={16} />
-              {t.ctaCv}
-            </a>
-          ) : (
-            <span class="btn btn-ghost cursor-not-allowed opacity-60" aria-disabled="true" title={t.cvSoon}>
-              <Icon name="Download" size={16} />
-              {t.cvSoon}
-            </span>
-          )
-        }
+        <a href={cvHref} download={ui[lang].cv.file} class="btn btn-ghost group">
+          <Icon name="Download" size={16} />
+          {t.ctaCv}
+        </a>
         <span class="mx-2 hidden h-8 w-px bg-line sm:block" aria-hidden="true"></span>
         <a href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="grid size-12 place-items-center border border-line text-muted transition-colors duration-500 hover:border-gold hover:text-gold">
           <BrandIcon name="linkedin" class="size-[18px]" />
@@ -102,11 +91,11 @@ const hasCv = fs.existsSync(path.join(process.cwd(), 'public', links.cv));
             <Image
               src={portrait.src}
               alt={t.portraitAlt}
-              widths={[400, 640, 900]}
+              widths={[400, 640, 900].filter((w) => w <= portrait.src.width)}
               sizes="(min-width: 1024px) 30vw, 90vw"
               loading="eager"
               fetchpriority="high"
-              class="aspect-[4/5] w-full object-cover"
+              class="aspect-[4/5] w-full object-cover object-[50%_35%]"
             />
           </div>
         ) : (

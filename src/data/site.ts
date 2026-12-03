@@ -12,12 +12,10 @@ export const links = {
   email: 'elmerurbina570@gmail.com',
   linkedin: 'https://www.linkedin.com/in/elmer-urbina-meneses-290a3b208',
   github: 'https://github.com/elmerurbina',
-  /**
-   * Place your CV at public/cv/elmer-urbina-cv.pdf.
-   * Until the file exists the "Download CV" buttons show as "CV coming soon".
-   */
-  cv: '/cv/elmer-urbina-cv.pdf',
 };
+
+/** The CV is generated from the site data at build time, one PDF per language. */
+export const cvPath = (file: string) => `/cv/${file}`;
 
 /**
  * Contact form endpoint (e.g. a Formspree form URL). Set it with the

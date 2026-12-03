@@ -27,19 +27,39 @@ function setupReveal() {
     els.forEach((el) => el.classList.add('in'));
     return;
   }
+  /*
+   * Elements hidden with clip-path (image wipes) have a zero-size intersection
+   * in Chromium, so they would never be reported as visible. Observe their
+   * unclipped parent instead and reveal the element when the parent shows up.
+   */
+  const targetFor = new Map<Element, HTMLElement>();
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (e.isIntersecting) {
-          e.target.classList.add('in');
+          (targetFor.get(e.target) ?? e.target).classList.add('in');
           io.unobserve(e.target);
         }
       }
     },
     { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
   );
-  els.forEach((el) => io.observe(el));
-  cleanups.push(() => io.disconnect());
+  els.forEach((el) => {
+    const watch = el.hasAttribute('data-wipe') && el.parentElement ? el.parentElement : el;
+    targetFor.set(watch, el);
+    io.observe(watch);
+  });
+  // Safety net: never leave content hidden if an observer callback is missed.
+  const fallback = window.setTimeout(() => {
+    els.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('in');
+    });
+  }, 2500);
+  cleanups.push(() => {
+    io.disconnect();
+    clearTimeout(fallback);
+  });
 }
 
 /* ---------------- Header, progress bar, active section ---------------- */

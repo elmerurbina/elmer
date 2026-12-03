@@ -35,6 +35,13 @@ export const research = [
         'El artículo resultante se encuentra actualmente en revisión, con posible publicación en enero de 2027. Investigación realizada en colaboración con la universidad.',
       ),
     },
-    placeholders: [L('Research graphics', 'Gráficos de la investigación')],
+    /** Figures from the manuscript, in src/assets/images/research/figures/ (keyed by file name). */
+    figuresFolder: 'research/figures',
+    figures: {
+      '01-co-occurrence-network': L('Figure 3 — Keyword co-occurrence network', 'Figura 3 — Red de co-ocurrencia de palabras clave'),
+      '02-prisma-flow-diagram': L('Figure 2 — PRISMA flow diagram', 'Figura 2 — Diagrama PRISMA'),
+      '03-country-scientific-production': L('Figure 6 — Scientific production by country', 'Figura 6 — Producción científica por países'),
+    } as Record<string, Localized>,
+    placeholders: [] as Localized[],
   },
 ];

@@ -5,7 +5,7 @@ import Placeholder from '../ui/Placeholder.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import { ui } from '../../data/ui';
 import { research } from '../../data/research';
-import { imagesIn } from '../../lib/images';
+import { imagesIn, humanize } from '../../lib/images';
 import { tr, type Lang } from '../../lib/i18n';
 
 interface Props {
@@ -26,8 +26,29 @@ const t = ui[lang].research;
           <article class="mt-20 grid gap-14 border-t border-line pt-12 lg:mt-28 lg:grid-cols-12 lg:gap-12">
             <div class="space-y-4 lg:col-span-5">
               {photos.map((ph) => (
-                <Frame src={ph.src} alt={`${r.program} ${r.year}`} frame="photo" group={`research-${r.id}`} imgClass="aspect-[3/2] object-cover" sizes="(min-width: 1024px) 40vw, 100vw" />
+                <Frame src={ph.src} alt={`${r.program} ${r.year} — ${humanize(ph.file.slice(r.photoPrefix.length + 1))}`} frame="photo" group={`research-${r.id}`} imgClass="aspect-[3/2] object-cover" sizes="(min-width: 1024px) 40vw, 100vw" />
               ))}
+              {imagesIn(r.figuresFolder).length > 0 && (
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                  {imagesIn(r.figuresFolder).map((fig, i) => (
+                    <figure class:list={[i === 0 && 'col-span-2']}>
+                      <div class="border border-line bg-white p-3">
+                        <Frame
+                          src={fig.src}
+                          alt={r.figures[fig.file] ? tr(r.figures[fig.file], lang) : humanize(fig.file)}
+                          group={`research-${r.id}`}
+                          delay={i * 120}
+                          imgClass="aspect-[4/3] object-contain"
+                          sizes={i === 0 ? '(min-width: 1024px) 40vw, 100vw' : '(min-width: 1024px) 20vw, 50vw'}
+                        />
+                      </div>
+                      <figcaption class="mt-2 font-mono text-[0.6rem] tracking-[0.14em] text-muted uppercase">
+                        {r.figures[fig.file] ? tr(r.figures[fig.file], lang) : humanize(fig.file)}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
               {r.placeholders.map((ph) => (
                 <Placeholder class="aspect-[3/1.4]" label={tr(ph, lang)} note={t.placeholder} hint={`src/assets/images/research/${r.photoPrefix}-description.jpg`} />
               ))}

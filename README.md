@@ -49,12 +49,12 @@ npm run preview   # serve the built site
 ```
 src/
 ├─ assets/images/            ← all photos & screenshots (optimized at build time)
-│  ├─ portrait/              ← your portrait (see below)
+│  ├─ portrait/              ← profile photo (hero + CV)
 │  ├─ projects/<slug>/       ← screenshots per project
 │  ├─ competitions/<event>/  ← photos per competition, named by year
-│  └─ research/              ← Programa Delfín photos & graphics
+│  └─ research/              ← Programa Delfín photos; figures/ holds the manuscript graphs
 ├─ data/                     ← ALL content lives here (bilingual)
-│  ├─ site.ts                ← name, email, LinkedIn, GitHub, CV path, form endpoint
+│  ├─ site.ts                ← name, email, LinkedIn, GitHub, form endpoint
 │  ├─ ui.ts                  ← section titles, bio, hero copy, form messages (EN/ES)
 │  ├─ projects.ts            ← projects
 │  ├─ competitions.ts        ← competitions & editions
@@ -67,12 +67,11 @@ src/
 │  ├─ HomePage.astro
 │  └─ ProjectPage.astro      ← case-study page template
 ├─ layouts/Layout.astro      ← <head>, SEO, theme, header/footer
-├─ lib/                      ← i18n helpers, image discovery
-├─ pages/                    ← routes: /, /es/, /projects/<slug>/, /es/projects/<slug>/
+├─ lib/                      ← i18n helpers, image discovery, CV generator (cv.ts)
+├─ pages/                    ← routes: /, /es/, /projects/<slug>/, /es/projects/<slug>/, /cv/*.pdf
 ├─ scripts/main.ts           ← client-side behaviour
 └─ styles/global.css         ← design tokens, themes, motion
 public/
-├─ cv/                       ← put your CV here (see below)
 ├─ favicon.svg
 └─ robots.txt
 ```
@@ -106,20 +105,27 @@ Any missing photo shows as a **clearly labelled "Photo pending" frame**. In `npm
 
 | What | Where to put it |
 |---|---|
-| Portrait | `src/assets/images/portrait/elmer-urbina.jpg` (any name works; the first image in the folder is used; portrait 4:5 recommended) |
 | Rally Nacional 2026 | `src/assets/images/competitions/rally-nacional/2026-….jpg` |
 | Feria de Ciencia y Tecnología 2023 | `src/assets/images/competitions/feria-ciencia/2023-….jpg` |
 | HatoMaster mobile app & branding | `src/assets/images/projects/hatomaster/` (then remove the matching `placeholders` entries in `projects.ts`) |
 | Karinov branding | `src/assets/images/projects/karinov/` |
 | Data Analysis charts / docs | `src/assets/images/projects/data-analysis/` |
 | SignBridge demos | `src/assets/images/projects/signbridge/`. The current image is only 160×76 px, so a larger screenshot is recommended. |
-| Research graphics | `src/assets/images/research/programa-delfin-2026-….jpg` |
 
 Each project's `placeholders` list in `projects.ts` (and in `research.ts`) controls which "pending" frames are shown. Remove an entry once the real photo is in place.
 
 ### CV
 
-Save your CV as **`public/cv/elmer-urbina-cv.pdf`** and rebuild. Until that file exists, every "Download CV" button shows "CV coming soon" instead of a broken link. To use another file name, change `links.cv` in `src/data/site.ts`.
+The CV is **generated automatically at build time** from the same data files as the site (`src/lib/cv.ts`, using [pdfkit](https://pdfkit.org)), one per language:
+
+- `/cv/elmer-urbina-meneses-cv-en.pdf`
+- `/cv/elmer-urbina-meneses-cv-es.pdf`
+
+The "Download CV" buttons link to the PDF for the language being viewed. Edit `src/data/*` and rebuild, and the CV updates with the site. The only photo in the CV is the profile photo: the first image in `src/assets/images/portrait/`.
+
+### Research figures
+
+Graphs from the manuscript live in `src/assets/images/research/figures/` and appear under the Delfín photos, sorted by file name. Captions are set in `figures` in `src/data/research.ts`.
 
 ### Contact form
 
