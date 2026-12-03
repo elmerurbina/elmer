@@ -30,7 +30,7 @@ export type Project = {
   extraImages?: { folder: string; prefix?: string; caption?: Localized }[];
   placeholders?: Localized[];
   /** How the images are framed: browser window, phone, desktop app window, plain. */
-  frame: 'browser' | 'phone' | 'window' | 'plain';
+  frame: 'browser' | 'phone' | 'window' | 'plain' | 'photo';
   accent: 'green' | 'blue' | 'purple' | 'gold';
   featured?: boolean;
 };
@@ -256,18 +256,14 @@ export const projects: Project[] = [
     ],
     status: { label: L('Open source', 'Código abierto'), tone: 'neutral' },
     captions: { interface: L('Project interface', 'Interfaz del proyecto') },
-    placeholders: [
-      L('Data visualization examples', 'Ejemplos de visualización de datos'),
-      L('Statistical charts', 'Gráficos estadísticos'),
-      L('Code & documentation', 'Código y documentación'),
-    ],
+    placeholders: [],
   },
   {
     slug: 'signbridge',
     name: 'SignBridge',
     number: '05',
     accent: 'purple',
-    frame: 'plain',
+    frame: 'photo',
     category: L('Computer Vision · Artificial Intelligence · Accessibility', 'Visión por computadora · Inteligencia Artificial · Accesibilidad'),
     tagline: L('Reducing communication barriers with ASL.', 'Reduciendo barreras de comunicación con ASL.'),
     summary: L(
@@ -293,11 +289,11 @@ export const projects: Project[] = [
         L('Accessibility-oriented interaction', 'Interacción orientada a la accesibilidad'),
       ],
     },
-    captions: { interface: L('SignBridge interface', 'Interfaz de SignBridge') },
-    placeholders: [
-      L('Computer vision demonstration', 'Demostración de visión por computadora'),
-      L('ASL recognition examples', 'Ejemplos de reconocimiento ASL'),
-    ],
+    captions: {
+      '01-live-demo': L('Live demo — real-time hand tracking and speech recognition', 'Demostración en vivo — seguimiento de manos y reconocimiento de voz en tiempo real'),
+      '02-demo-presentation': L('Presenting SignBridge with a live sign-language demonstration', 'Presentación de SignBridge con demostración de lengua de señas en vivo'),
+    },
+    placeholders: [],
   },
   {
     slug: 'la-cosecha',

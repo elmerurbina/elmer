@@ -4,7 +4,7 @@ const en = {
   meta: {
     title: 'Elmer Urbina Meneses — Systems Engineer, Technology Entrepreneur & Project Leader',
     description:
-      'Portfolio of Elmer Urbina Meneses: Systems Engineering student at UNI Nicaragua, founder of HatoMaster, software developer, project leader and technology researcher.',
+      'Portfolio of Elmer Urbina Meneses: founder and project leader of HatoMaster, software developer building real products for businesses and communities in Nicaragua, and Systems Engineering student at UNI.',
   },
   nav: {
     about: 'About',
@@ -20,7 +20,7 @@ const en = {
     skip: 'Skip to content',
   },
   hero: {
-    eyebrow: 'Systems Engineering · Nicaragua',
+    eyebrow: 'Founder of HatoMaster · Nicaragua',
     roles: ['Systems Engineer', 'Technology Entrepreneur', 'Software Developer', 'Project Leader'],
     statement: 'I build technology, lead teams, and transform ideas into solutions with real-world impact.',
     secondary: 'Engineering ideas into technology. Leading innovation through execution.',
@@ -39,13 +39,13 @@ const en = {
     eyebrow: '01 — About',
     title: 'Engineer by training. Builder by choice. Leader by practice.',
     bio: [
-      'I am a Systems Engineering student at Universidad Nacional de Ingeniería (UNI), Nicaragua, with four years of the program completed (eight semesters). My professional interests include software engineering, cybersecurity, artificial intelligence, data analysis and technology entrepreneurship.',
-      'I have experience developing software solutions, coordinating multidisciplinary teams, leading technological projects, competing in innovation challenges and conducting academic research. I am particularly interested in building technology that solves real problems — especially in sectors where digital transformation can create significant opportunities.',
+      'I build software that people actually use. I founded and lead HatoMaster, a livestock farm management platform heading to market in January 2027, where I coordinate a seven-person team and develop the backend. I have also built Negocio+, a desktop ERP for commercial operations, and La Cosecha, a live website for a church community, and I am the technical lead of Karinov, a booking app for businesses now in development.',
+      'My work spans backend and web development, native Android apps with Kotlin, computer vision and data analysis — always aimed at real problems, especially in sectors where digital transformation creates significant opportunities. Alongside it, I am completing a Systems Engineering degree at Universidad Nacional de Ingeniería (UNI), Nicaragua, with four years (eight semesters) approved.',
       'An important part of my development has been taking on leadership: turning ideas into executable projects and coordinating people with different technical and professional backgrounds.',
     ],
     facts: [
-      { label: 'University', value: 'Universidad Nacional de Ingeniería' },
-      { label: 'Program', value: 'Systems Engineering · 4 years completed (8 semesters)' },
+      { label: 'Building', value: 'HatoMaster · market launch January 2027' },
+      { label: 'Education', value: 'Systems Engineering, UNI · 4 years completed (8 semesters)' },
       { label: 'Based in', value: 'Nicaragua' },
       { label: 'Interests', value: 'Software engineering, cybersecurity, AI, data analysis, entrepreneurship' },
     ],
@@ -189,7 +189,7 @@ const es: UI = {
   meta: {
     title: 'Elmer Urbina Meneses — Ingeniero de Sistemas, Emprendedor Tecnológico y Líder de Proyectos',
     description:
-      'Portafolio de Elmer Urbina Meneses: estudiante de Ingeniería de Sistemas en la UNI Nicaragua, fundador de HatoMaster, desarrollador de software, líder de proyectos e investigador tecnológico.',
+      'Portafolio de Elmer Urbina Meneses: fundador y líder de proyecto de HatoMaster, desarrollador de software que construye productos reales para negocios y comunidades en Nicaragua, y estudiante de Ingeniería de Sistemas en la UNI.',
   },
   nav: {
     about: 'Perfil',
@@ -205,7 +205,7 @@ const es: UI = {
     skip: 'Saltar al contenido',
   },
   hero: {
-    eyebrow: 'Ingeniería de Sistemas · Nicaragua',
+    eyebrow: 'Fundador de HatoMaster · Nicaragua',
     roles: ['Ingeniero de Sistemas', 'Emprendedor Tecnológico', 'Desarrollador de Software', 'Líder de Proyectos'],
     statement: 'Construyo tecnología, lidero equipos y transformo ideas en soluciones con impacto real.',
     secondary: 'Convirtiendo ideas en tecnología. Liderando la innovación a través de la ejecución.',
@@ -224,13 +224,13 @@ const es: UI = {
     eyebrow: '01 — Perfil',
     title: 'Ingeniero por formación. Constructor por elección. Líder en la práctica.',
     bio: [
-      'Soy estudiante de Ingeniería de Sistemas en la Universidad Nacional de Ingeniería (UNI), Nicaragua, con cuatro años de la carrera aprobados (ocho semestres). Mis intereses profesionales incluyen la ingeniería de software, la ciberseguridad, la inteligencia artificial, el análisis de datos y el emprendimiento tecnológico.',
-      'Tengo experiencia desarrollando soluciones de software, coordinando equipos multidisciplinarios, liderando proyectos tecnológicos, compitiendo en retos de innovación y realizando investigación académica. Me interesa especialmente construir tecnología que resuelva problemas reales, sobre todo en sectores donde la transformación digital puede crear grandes oportunidades.',
+      'Construyo software que la gente realmente usa. Fundé y lidero HatoMaster, una plataforma de gestión ganadera que llegará al mercado en enero de 2027, donde coordino un equipo de siete personas y desarrollo el backend. También he construido Negocio+, un ERP de escritorio para operaciones comerciales, y La Cosecha, un sitio web en línea para una comunidad de iglesia, y soy el líder técnico de Karinov, una app de reservas para negocios actualmente en desarrollo.',
+      'Mi trabajo abarca desarrollo backend y web, apps nativas para Android con Kotlin, visión por computadora y análisis de datos, siempre orientado a problemas reales, sobre todo en sectores donde la transformación digital crea grandes oportunidades. Paralelamente, curso Ingeniería de Sistemas en la Universidad Nacional de Ingeniería (UNI), Nicaragua, con cuatro años (ocho semestres) aprobados.',
       'Una parte importante de mi desarrollo ha sido asumir responsabilidades de liderazgo: transformar ideas en proyectos ejecutables y coordinar personas con distintos perfiles técnicos y profesionales.',
     ],
     facts: [
-      { label: 'Universidad', value: 'Universidad Nacional de Ingeniería' },
-      { label: 'Carrera', value: 'Ingeniería de Sistemas · 4 años aprobados (8 semestres)' },
+      { label: 'Construyendo', value: 'HatoMaster · lanzamiento en enero de 2027' },
+      { label: 'Formación', value: 'Ingeniería de Sistemas, UNI · 4 años aprobados (8 semestres)' },
       { label: 'Ubicación', value: 'Nicaragua' },
       { label: 'Intereses', value: 'Ingeniería de software, ciberseguridad, IA, análisis de datos, emprendimiento' },
     ],

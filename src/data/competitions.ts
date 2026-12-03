@@ -34,10 +34,10 @@ export const competitions: Competition[] = [
     name: 'Rally Nacional de Innovación',
     organizer: L('Nicaragua Innova', 'Nicaragua Innova'),
     folder: 'competitions/rally-nacional',
-    role: L('Team Leader', 'Líder de equipo'),
+    role: L('Team Leader · EchoNic', 'Líder de equipo · EchoNic'),
     description: L(
-      'Three consecutive editions as team leader, coordinating the development and presentation of innovative technological proposals.',
-      'Tres ediciones consecutivas como líder de equipo, coordinando el desarrollo y la presentación de propuestas tecnológicas innovadoras.',
+      'Three consecutive editions leading team EchoNic, coordinating the development and presentation of innovative technological proposals.',
+      'Tres ediciones consecutivas liderando al equipo EchoNic, coordinando el desarrollo y la presentación de propuestas tecnológicas innovadoras.',
     ),
     editions: [
       { year: '2024', result: L('First Place', 'Primer Lugar'), detail: juigalpa, medal: 'gold' },
@@ -49,10 +49,10 @@ export const competitions: Competition[] = [
     id: 'rally-latinoamericano',
     name: 'Rally Latinoamericano de Innovación',
     folder: 'competitions/rally-latinoamericano',
-    role: L('Team Leader', 'Líder de equipo'),
+    role: L('Team Leader · EchoNic', 'Líder de equipo · EchoNic'),
     description: L(
-      'Three consecutive editions leading the team through an international innovation challenge — from ideation to final presentation.',
-      'Tres ediciones consecutivas liderando al equipo en un reto internacional de innovación, desde la ideación hasta la presentación final.',
+      'Three consecutive editions leading team EchoNic through an international innovation challenge — from ideation to final presentation.',
+      'Tres ediciones consecutivas liderando al equipo EchoNic en un reto internacional de innovación, desde la ideación hasta la presentación final.',
     ),
     editions: [
       { year: '2024', result: L('Third Place', 'Tercer Lugar'), detail: juigalpa, medal: 'bronze' },

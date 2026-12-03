@@ -22,7 +22,7 @@ export const skillGroups: { icon: string; title: Localized; items: (string | Loc
   {
     icon: 'Smartphone',
     title: L('Mobile Development', 'Desarrollo móvil'),
-    items: ['React Native', L('Mobile application development', 'Desarrollo de aplicaciones móviles')],
+    items: ['Kotlin', 'Android Studio', 'React Native', L('Native Android development', 'Desarrollo nativo para Android'), L('Mobile application development', 'Desarrollo de aplicaciones móviles')],
   },
   {
     icon: 'Sparkles',

@@ -81,6 +81,18 @@ const label = p.url?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') ?? p
 }
 
 {
+  p.frame === 'photo' && (
+    <div class="relative pb-16 sm:pb-24">
+      {media[0] && <Frame src={media[0].src} alt={media[0].alt} frame="photo" group={group} class="w-[86%]" imgClass="aspect-[4/3] object-cover" />}
+      {media[1] && (
+        <Frame src={media[1].src} alt={media[1].alt} frame="photo" group={group} delay={200} sizes="(min-width: 1024px) 22vw, 45vw" class="absolute right-0 bottom-0 w-[46%] border-4 border-bg" imgClass="aspect-[16/10] object-cover" />
+      )}
+      {media.slice(2).map((m) => <button type="button" hidden data-lightbox={group} data-full={m.src.src} data-caption={m.alt} />)}
+    </div>
+  )
+}
+
+{
   p.frame === 'plain' && (
     <div class="grid grid-cols-5 gap-4">
       {media[0] && (

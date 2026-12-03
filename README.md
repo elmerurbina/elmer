@@ -105,12 +105,8 @@ Any missing photo shows as a **clearly labelled "Photo pending" frame**. In `npm
 
 | What | Where to put it |
 |---|---|
-| Rally Nacional 2026 | `src/assets/images/competitions/rally-nacional/2026-….jpg` |
-| Feria de Ciencia y Tecnología 2023 | `src/assets/images/competitions/feria-ciencia/2023-….jpg` |
 | HatoMaster mobile app & branding | `src/assets/images/projects/hatomaster/` (then remove the matching `placeholders` entries in `projects.ts`) |
 | Karinov branding | `src/assets/images/projects/karinov/` |
-| Data Analysis charts / docs | `src/assets/images/projects/data-analysis/` |
-| SignBridge demos | `src/assets/images/projects/signbridge/`. The current image is only 160×76 px, so a larger screenshot is recommended. |
 
 Each project's `placeholders` list in `projects.ts` (and in `research.ts`) controls which "pending" frames are shown. Remove an entry once the real photo is in place.
 

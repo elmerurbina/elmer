@@ -33,8 +33,8 @@ export const leadershipRoles: { role: Localized; context: string; detail: Locali
     role: L('Team Leader', 'Líder de Equipo'),
     context: 'Rally Nacional de Innovación',
     detail: L(
-      'Three consecutive editions leading the team — first place at the UNI Juigalpa campus every year.',
-      'Tres ediciones consecutivas liderando al equipo: primer lugar en la sede UNI Juigalpa cada año.',
+      'Three consecutive editions leading team EchoNic — first place at the UNI Juigalpa campus every year.',
+      'Tres ediciones consecutivas liderando al equipo EchoNic: primer lugar en la sede UNI Juigalpa cada año.',
     ),
     period: '2024 — 2026',
   },
@@ -42,8 +42,8 @@ export const leadershipRoles: { role: Localized; context: string; detail: Locali
     role: L('Team Leader', 'Líder de Equipo'),
     context: 'Rally Latinoamericano de Innovación',
     detail: L(
-      'Three consecutive editions leading the team — third place at the UNI Juigalpa campus every year.',
-      'Tres ediciones consecutivas liderando al equipo: tercer lugar en la sede UNI Juigalpa cada año.',
+      'Three consecutive editions leading team EchoNic — third place at the UNI Juigalpa campus every year.',
+      'Tres ediciones consecutivas liderando al equipo EchoNic: tercer lugar en la sede UNI Juigalpa cada año.',
     ),
     period: '2024 — 2026',
   },

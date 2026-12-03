@@ -113,25 +113,7 @@ export function buildCv(lang: Lang): Promise<Buffer> {
   doc.moveDown(0.5);
   body(t.about.bio[0], { width: W });
   doc.moveDown(0.35);
-  body(t.about.bio[2], { width: W });
-
-  /* ---------------- Education ---------------- */
-  section(cv.education);
-  doc.font('Helvetica-Bold').fontSize(10).fillColor(C.ink).text(profile.university);
-  body(cv.educationDetail);
-
-  /* ---------------- Leadership ---------------- */
-  section(cv.leadership);
-  leadershipRoles.forEach((r) => {
-    ensure(40);
-    const y = doc.y;
-    doc.font('Helvetica-Bold').fontSize(9.8).fillColor(C.ink).text(`${tr(r.role, lang)} — `, L, y, { continued: true, width: W - 80 });
-    doc.font('Helvetica').fillColor(C.gold).text(r.context);
-    if (r.period) doc.font('Helvetica').fontSize(8.4).fillColor(C.muted).text(r.period, L + W - 80, y, { width: 80, align: 'right' });
-    doc.x = L;
-    body(tr(r.detail, lang), { width: W });
-    doc.moveDown(0.45);
-  });
+  body(t.about.bio[1], { width: W });
 
   /* ---------------- Projects ---------------- */
   section(cv.projects);
@@ -155,6 +137,19 @@ export function buildCv(lang: Lang): Promise<Buffer> {
       doc.font('Helvetica').fontSize(8.4).fillColor(C.gold).text(extras.join('   ·   '), { link: p.url, width: W });
     }
     doc.moveDown(0.6);
+  });
+
+  /* ---------------- Leadership ---------------- */
+  section(cv.leadership);
+  leadershipRoles.forEach((r) => {
+    ensure(40);
+    const y = doc.y;
+    doc.font('Helvetica-Bold').fontSize(9.8).fillColor(C.ink).text(`${tr(r.role, lang)} — `, L, y, { continued: true, width: W - 80 });
+    doc.font('Helvetica').fillColor(C.gold).text(r.context);
+    if (r.period) doc.font('Helvetica').fontSize(8.4).fillColor(C.muted).text(r.period, L + W - 80, y, { width: 80, align: 'right' });
+    doc.x = L;
+    body(tr(r.detail, lang), { width: W });
+    doc.moveDown(0.45);
   });
 
   /* ---------------- Competitions ---------------- */
@@ -209,6 +204,12 @@ export function buildCv(lang: Lang): Promise<Buffer> {
 
   section(cv.softSkills);
   body(softSkills.map((s) => tr(s.title, lang)).join(' · '), { width: W });
+
+  /* ---------------- Education ---------------- */
+  section(cv.education);
+  doc.x = L;
+  doc.font('Helvetica-Bold').fontSize(10).fillColor(C.ink).text(profile.university);
+  body(cv.educationDetail);
 
   /* ---------------- Footer on every page ---------------- */
   const range = doc.bufferedPageRange();
