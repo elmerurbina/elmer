@@ -1,0 +1,154 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import BrandIcon from '../ui/BrandIcon.astro';
+import Placeholder from '../ui/Placeholder.astro';
+import { ui } from '../../data/ui';
+import { profile, links } from '../../data/site';
+import { imagesIn } from '../../lib/images';
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang].hero;
+const portrait = imagesIn('portrait')[0];
+const hasCv = fs.existsSync(path.join(process.cwd(), 'public', links.cv));
+---
+
+<section id="top" class="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 lg:min-h-svh lg:pt-40">
+  <!-- Geometric background: hairline grid, concentric arcs, soft brand light -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute -top-1/3 right-[-15%] h-[60rem] w-[60rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--green)_70%,transparent),transparent)] opacity-60 blur-2xl dark:opacity-80"></div>
+    <div class="absolute top-1/3 -left-1/4 h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--blue)_55%,transparent),transparent)] opacity-40 blur-2xl"></div>
+    <svg class="absolute top-0 right-0 h-full w-full text-line [mask-image:radial-gradient(ellipse_at_70%_40%,black_20%,transparent_70%)]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900">
+      <defs>
+        <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse">
+          <path d="M72 0H0V72" fill="none" stroke="currentColor" stroke-width="1"></path>
+        </pattern>
+      </defs>
+      <rect width="1440" height="900" fill="url(#grid)"></rect>
+      <g class="origin-[1040px_420px] animate-drift" fill="none" stroke="var(--gold)" stroke-opacity="0.22">
+        <circle cx="1040" cy="420" r="210"></circle>
+        <circle cx="1040" cy="420" r="320" stroke-dasharray="2 10"></circle>
+        <circle cx="1040" cy="420" r="440"></circle>
+      </g>
+    </svg>
+  </div>
+
+  <div class="container-luxe grid items-end gap-14 lg:grid-cols-12 lg:gap-10">
+    <div class="lg:col-span-7">
+      <p data-reveal class="eyebrow">{t.eyebrow}</p>
+
+      <h1 class="display mt-8 text-[3.4rem] sm:text-[5.2rem] lg:text-[6.4rem] xl:text-[7.6rem]" data-split>
+        <span class="split-line"><span style="--d:100ms">Elmer Urbina</span></span>
+        <span class="split-line"><span style="--d:220ms"><em class="text-gold">Meneses</em></span></span>
+      </h1>
+
+      <ul data-reveal style="--d:380ms" class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[0.7rem] tracking-[0.16em] text-fg-soft uppercase sm:text-xs">
+        {
+          t.roles.map((r, i) => (
+            <li class="flex items-center gap-4">
+              {i > 0 && <span class="h-3 w-px rotate-12 bg-gold" aria-hidden="true" />}
+              {r}
+            </li>
+          ))
+        }
+      </ul>
+
+      <p data-reveal style="--d:460ms" class="mt-8 max-w-xl text-lg leading-relaxed text-fg-soft sm:text-xl">
+        {t.statement}
+      </p>
+      <p data-reveal style="--d:520ms" class="mt-3 max-w-xl font-serif text-lg text-muted italic">{t.secondary}</p>
+
+      <div data-reveal style="--d:600ms" class="mt-10 flex flex-wrap items-center gap-3">
+        <a href="#projects" class="btn btn-primary group">
+          {t.ctaProjects}
+          <Icon name="ArrowDown" size={16} class="transition-transform duration-500 group-hover:translate-y-0.5" />
+        </a>
+        {
+          hasCv ? (
+            <a href={links.cv} download class="btn btn-ghost group">
+              <Icon name="Download" size={16} />
+              {t.ctaCv}
+            </a>
+          ) : (
+            <span class="btn btn-ghost cursor-not-allowed opacity-60" aria-disabled="true" title={t.cvSoon}>
+              <Icon name="Download" size={16} />
+              {t.cvSoon}
+            </span>
+          )
+        }
+        <span class="mx-2 hidden h-8 w-px bg-line sm:block" aria-hidden="true"></span>
+        <a href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="grid size-12 place-items-center border border-line text-muted transition-colors duration-500 hover:border-gold hover:text-gold">
+          <BrandIcon name="linkedin" class="size-[18px]" />
+        </a>
+        <a href={links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="grid size-12 place-items-center border border-line text-muted transition-colors duration-500 hover:border-gold hover:text-gold">
+          <BrandIcon name="github" class="size-[18px]" />
+        </a>
+      </div>
+    </div>
+
+    <!-- Portrait -->
+    <div class="relative mx-auto w-full max-w-sm lg:col-span-4 lg:col-start-9 lg:max-w-none" data-parallax="0.06">
+      <div class="relative">
+      <div data-reveal="fade" style="--d:300ms" aria-hidden="true" class="absolute inset-0 translate-x-4 translate-y-4 border border-gold/50 sm:translate-x-5 sm:translate-y-5"></div>
+      {
+        portrait ? (
+          <div class="relative" data-wipe style="--d:250ms">
+            <Image
+              src={portrait.src}
+              alt={t.portraitAlt}
+              widths={[400, 640, 900]}
+              sizes="(min-width: 1024px) 30vw, 90vw"
+              loading="eager"
+              fetchpriority="high"
+              class="aspect-[4/5] w-full object-cover"
+            />
+          </div>
+        ) : (
+          <div class="relative" data-reveal="fade" style="--d:250ms">
+            <Placeholder
+              class="aspect-[4/5]"
+              label={profile.name}
+              note={lang === 'en' ? 'Portrait pending' : 'Retrato pendiente'}
+              hint="src/assets/images/portrait/elmer-urbina.jpg"
+            />
+          </div>
+        )
+      }
+      </div>
+      <p data-reveal style="--d:500ms" class="relative mt-10 flex items-center justify-between font-mono text-[0.65rem] tracking-[0.2em] text-muted uppercase">
+        <span>{profile.university.replace(' (UNI)', '')}</span>
+        <span class="text-gold">UNI</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="container-luxe relative mt-20 lg:mt-24">
+    <div data-draw class="h-px bg-line-strong"></div>
+    <div class="flex items-start justify-between gap-6 pt-8">
+    <dl class="grid flex-1 grid-cols-3 gap-4">
+      {
+        t.stats.map((s, i) => (
+          <div data-reveal style={`--d:${i * 100}ms`} class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-4">
+            <dt class="sr-only">{s.label}</dt>
+            <dd class="font-serif text-4xl text-fg sm:text-5xl lg:text-6xl" data-count={s.value}>{s.value}</dd>
+            <dd class="max-w-[12rem] text-xs leading-snug text-muted sm:text-sm">{s.label}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <a href="#about" class="hidden flex-col items-center gap-3 text-muted transition-colors hover:text-gold lg:flex" aria-label={t.scroll}>
+      <span class="font-mono text-[0.6rem] tracking-[0.3em] uppercase">{t.scroll}</span>
+      <span class="relative h-12 w-px overflow-hidden bg-line"><span class="absolute inset-0 animate-scroll-line bg-gold"></span></span>
+    </a>
+    </div>
+  </div>
+
+
+</section>

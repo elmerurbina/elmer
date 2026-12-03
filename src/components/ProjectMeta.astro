@@ -1,0 +1,69 @@
+---
+import Icon from './ui/Icon.astro';
+import type { Project } from '../data/projects';
+import { ui } from '../data/ui';
+import { statusTone } from '../lib/projectMedia';
+import { tr, type Lang } from '../lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  showCategory?: boolean;
+  class?: string;
+}
+const { project: p, lang, showCategory = false, class: className } = Astro.props;
+const t = ui[lang].projects;
+---
+
+<dl class:list={['grid grid-cols-2 gap-x-6 border-t border-line', className]}>
+  {
+    p.role && (
+      <div class="col-span-2 border-b border-line py-4 sm:col-span-1">
+        <dt class="font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">{t.role}</dt>
+        <dd class="mt-1.5 text-sm text-fg">{tr(p.role, lang)}</dd>
+      </div>
+    )
+  }
+  {
+    p.status && (
+      <div class="col-span-2 border-b border-line py-4 sm:col-span-1">
+        <dt class="font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">{t.status}</dt>
+        <dd class="mt-1.5 flex items-center gap-2 text-sm text-fg">
+          <span class:list={['relative flex size-1.5 rounded-full', statusTone[p.status.tone]]} aria-hidden="true">
+            {p.status.tone !== 'neutral' && <span class:list={['absolute inset-0 animate-ping rounded-full opacity-60', statusTone[p.status.tone]]} />}
+          </span>
+          {tr(p.status.label, lang)}
+        </dd>
+      </div>
+    )
+  }
+  {
+    showCategory && (
+      <div class="col-span-2 border-b border-line py-4">
+        <dt class="font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">{t.category}</dt>
+        <dd class="mt-1.5 text-sm text-fg">{tr(p.category, lang)}</dd>
+      </div>
+    )
+  }
+  {
+    p.stack && p.stack.length > 0 && (
+      <div class="col-span-2 border-b border-line py-4 sm:col-span-1">
+        <dt class="font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">{t.stack}</dt>
+        <dd class="mt-1.5 text-sm text-fg">{p.stack.join(' · ')}</dd>
+      </div>
+    )
+  }
+  {
+    p.url && (
+      <div class="col-span-2 border-b border-line py-4 sm:col-span-1">
+        <dt class="font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">{t.website}</dt>
+        <dd class="mt-1.5 text-sm">
+          <a href={p.url} target="_blank" rel="noopener" class="link-underline inline-flex items-center gap-1 text-gold">
+            {p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+            <Icon name="ArrowUpRight" size={14} />
+          </a>
+        </dd>
+      </div>
+    )
+  }
+</dl>

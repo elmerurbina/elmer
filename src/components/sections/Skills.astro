@@ -1,0 +1,41 @@
+---
+import Icon from '../ui/Icon.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import { ui } from '../../data/ui';
+import { skillGroups } from '../../data/skills';
+import { tr, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang].skills;
+const tones = ['text-gold', 'text-forest-bright', 'text-tech-bright', 'text-tech-bright', 'text-ai-bright', 'text-forest-bright'];
+---
+
+<section id="skills" class="relative py-28 sm:py-36" aria-labelledby="skills-title">
+  <div class="container-luxe">
+    <SectionHeader eyebrow={t.eyebrow} title={t.title} intro={t.intro} id="skills-title" />
+
+    <div class="mt-20 grid gap-px border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
+      {
+        skillGroups.map((g, i) => (
+          <article data-reveal style={`--d:${(i % 3) * 90}ms`} class="group relative bg-bg p-8 transition-colors duration-500 hover:bg-surface sm:p-10">
+            <div class="flex items-start justify-between">
+              <span class:list={['transition-transform duration-500 group-hover:-translate-y-0.5', tones[i]]}>
+                <Icon name={g.icon} size={26} strokeWidth={1.25} />
+              </span>
+              <span class="font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <h3 class="mt-10 font-serif text-3xl text-fg">{tr(g.title, lang)}</h3>
+            <ul class="mt-6 flex flex-wrap gap-2">
+              {g.items.map((item) => (
+                <li class="chip transition-colors duration-300 hover:border-gold hover:text-fg">{tr(item, lang)}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

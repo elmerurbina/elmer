@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog
+  id="lightbox"
+  class="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-ivory backdrop:bg-charcoal/95 backdrop:backdrop-blur-sm open:flex open:flex-col"
+  aria-label="Image gallery"
+>
+  <div class="flex items-center justify-between px-5 py-4 sm:px-8">
+    <p class="font-mono text-xs tracking-[0.2em] text-ivory/60" data-lb-count></p>
+    <button type="button" class="grid size-11 place-items-center text-ivory/80 transition-colors hover:text-[#C6A56B]" data-lb-close aria-label="Close">
+      <Icon name="X" size={22} />
+    </button>
+  </div>
+  <div class="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20" data-lb-stage>
+    <img data-lb-img alt="" class="max-h-full max-w-full object-contain opacity-0 transition-opacity duration-500" />
+    <button type="button" data-lb-prev aria-label="Previous image" class="absolute top-1/2 left-2 grid size-12 -translate-y-1/2 place-items-center border border-ivory/15 text-ivory/80 transition-colors hover:border-[#C6A56B] hover:text-[#C6A56B] sm:left-6">
+      <Icon name="ChevronLeft" size={22} />
+    </button>
+    <button type="button" data-lb-next aria-label="Next image" class="absolute top-1/2 right-2 grid size-12 -translate-y-1/2 place-items-center border border-ivory/15 text-ivory/80 transition-colors hover:border-[#C6A56B] hover:text-[#C6A56B] sm:right-6">
+      <Icon name="ChevronRight" size={22} />
+    </button>
+  </div>
+  <p class="px-5 py-5 text-center font-serif text-lg text-ivory/85 italic sm:text-xl" data-lb-caption></p>
+</dialog>

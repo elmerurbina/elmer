@@ -1,0 +1,98 @@
+---
+import Frame from './ui/Frame.astro';
+import Placeholder from './ui/Placeholder.astro';
+import type { Project } from '../data/projects';
+import { ui } from '../data/ui';
+import { projectMedia } from '../lib/projectMedia';
+import { tr, type Lang } from '../lib/i18n';
+
+/** Editorial image composition for a project on the home page. */
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+const { project: p, lang } = Astro.props;
+const media = projectMedia(p, lang);
+const group = `project-${p.slug}`;
+const note = ui[lang].projects.placeholder;
+const firstPlaceholder = p.placeholders?.[0];
+const isMobileShot = (file: string) => /mobile|phone/.test(file);
+const label = p.url?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') ?? p.name.toLowerCase();
+---
+
+{
+  p.frame === 'phone' && (
+    <div class="relative flex items-end justify-center gap-3 sm:gap-5">
+      {media.slice(0, 3).map((m, i) => (
+        <Frame
+          src={m.src}
+          alt={m.alt}
+          frame="phone"
+          group={group}
+          delay={i * 140}
+          sizes="(min-width: 1024px) 14vw, 30vw"
+          class:list={['w-[30%] max-w-[13rem]', i === 1 ? '-translate-y-10' : '']}
+        />
+      ))}
+      {media.slice(3).map((m) => <button type="button" hidden data-lightbox={group} data-full={m.src.src} data-caption={m.alt} />)}
+    </div>
+  )
+}
+
+{
+  p.frame === 'window' && (
+    <div class="relative pb-16 sm:pb-24">
+      {media[0] && <Frame src={media[0].src} alt={media[0].alt} frame="window" label={`${p.name}`} group={group} class="w-[88%]" />}
+      {media[1] && (
+        <Frame src={media[1].src} alt={media[1].alt} frame="window" label={`${p.name}`} group={group} delay={200} sizes="(min-width: 1024px) 25vw, 50vw" class="absolute right-0 bottom-0 w-[52%]" />
+      )}
+      {media.slice(2).map((m) => <button type="button" hidden data-lightbox={group} data-full={m.src.src} data-caption={m.alt} />)}
+    </div>
+  )
+}
+
+{
+  p.frame === 'browser' && (
+    <div class="relative pb-10">
+      {media[0] && (
+        <Frame
+          src={media[0].src}
+          alt={media[0].alt}
+          frame={isMobileShot(media[0].file) ? 'phone' : 'browser'}
+          label={label}
+          group={group}
+          class:list={[media.some((m) => isMobileShot(m.file)) ? 'w-[86%]' : 'w-full']}
+        />
+      )}
+      {media
+        .slice(1)
+        .filter((m) => isMobileShot(m.file))
+        .slice(0, 1)
+        .map((m) => (
+          <Frame src={m.src} alt={m.alt} frame="phone" group={group} delay={220} sizes="(min-width: 1024px) 12vw, 30vw" class="absolute right-0 bottom-0 w-[26%]" />
+        ))}
+      {media.length < 2 && firstPlaceholder && (
+        <div class="mt-4 ml-auto w-[60%]">
+          <Placeholder class="aspect-[16/7]" label={tr(firstPlaceholder, lang)} note={note} hint={`src/assets/images/projects/${p.slug}/`} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+{
+  p.frame === 'plain' && (
+    <div class="grid grid-cols-5 gap-4">
+      {media[0] && (
+        <div class="col-span-2 grid place-items-center border border-line bg-surface p-6">
+          <Frame src={media[0].src} alt={media[0].alt} group={group} imgClass="mx-auto !w-auto max-w-full" sizes="320px" />
+        </div>
+      )}
+      {firstPlaceholder && (
+        <div class:list={[media[0] ? 'col-span-3' : 'col-span-5']}>
+          <Placeholder class="aspect-[4/3]" label={tr(firstPlaceholder, lang)} note={note} hint={`src/assets/images/projects/${p.slug}/`} />
+        </div>
+      )}
+    </div>
+  )
+}

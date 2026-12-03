@@ -1,0 +1,31 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  id?: string;
+  /** Light text for use on the forest-green leadership band. */
+  inverse?: boolean;
+}
+const { eyebrow, title, intro, id, inverse = false } = Astro.props;
+---
+
+<header class="grid gap-8 lg:grid-cols-12 lg:items-end">
+  <div class="lg:col-span-8">
+    <p data-reveal class:list={['eyebrow', inverse && '!text-[#C6A56B] before:!bg-[#C6A56B]']}>{eyebrow}</p>
+    <h2 id={id} data-reveal style="--d:80ms" class:list={['h-section mt-6 text-balance', inverse && '!text-ivory']}>
+      {title}
+    </h2>
+  </div>
+  {
+    intro && (
+      <p
+        data-reveal
+        style="--d:160ms"
+        class:list={['lede max-w-md text-pretty lg:col-span-4 lg:justify-self-end', inverse && '!text-ivory/70']}
+      >
+        {intro}
+      </p>
+    )
+  }
+</header>

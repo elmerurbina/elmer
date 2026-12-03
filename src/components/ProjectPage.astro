@@ -1,0 +1,190 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from './ui/Icon.astro';
+import Frame from './ui/Frame.astro';
+import Placeholder from './ui/Placeholder.astro';
+import ProjectMeta from './ProjectMeta.astro';
+import { ui } from '../data/ui';
+import { projects, getProject } from '../data/projects';
+import { profile } from '../data/site';
+import { projectMedia, accentText } from '../lib/projectMedia';
+import { tr, localePath, type Lang } from '../lib/i18n';
+
+interface Props {
+  slug: string;
+  lang: Lang;
+}
+const { slug, lang } = Astro.props;
+const p = getProject(slug)!;
+const t = ui[lang].projects;
+const media = projectMedia(p, lang);
+const group = `gallery-${p.slug}`;
+const idx = projects.indexOf(p);
+const prev = projects[(idx - 1 + projects.length) % projects.length];
+const next = projects[(idx + 1) % projects.length];
+const isPhone = (file: string) => p.frame === 'phone' || /mobile|phone/.test(file);
+const label = p.url?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') ?? p.name;
+const hero = media.find((m) => !isPhone(m.file)) ?? media[0];
+const heroShown = !!hero && p.frame !== 'phone' && p.frame !== 'plain';
+const galleryItems = media.filter((m) => !heroShown || m !== hero);
+const frameFor = (file: string, external: boolean) =>
+  external ? 'photo' : isPhone(file) ? 'phone' : p.frame === 'plain' ? 'plain' : p.frame;
+---
+
+<Layout lang={lang} title={`${p.name} — ${profile.name}`} description={tr(p.summary, lang)}>
+  <article class="pt-32 sm:pt-40">
+    <header class="container-luxe">
+      <a href={`${localePath('/', lang)}#projects`} class="group inline-flex items-center gap-2 font-mono text-[0.7rem] tracking-[0.2em] text-muted uppercase transition-colors hover:text-gold">
+        <Icon name="ArrowLeft" size={14} class="transition-transform duration-500 group-hover:-translate-x-1" />
+        {t.back}
+      </a>
+
+      <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p data-reveal class="flex flex-wrap items-center gap-3 font-mono text-[0.7rem] tracking-[0.2em] uppercase">
+            <span class="text-gold">{p.number}</span>
+            <span class="h-px w-8 bg-line-strong" aria-hidden="true"></span>
+            <span class="text-muted">{tr(p.category, lang)}</span>
+          </p>
+          <h1 class="display mt-6 text-6xl sm:text-8xl lg:text-9xl" data-split>
+            <span class="split-line"><span>{p.name}</span></span>
+          </h1>
+          <p data-reveal style="--d:200ms" class:list={['mt-6 max-w-2xl font-serif text-2xl italic sm:text-3xl', accentText[p.accent]]}>
+            {tr(p.tagline, lang)}
+          </p>
+        </div>
+        <div data-reveal style="--d:250ms" class="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+          {
+            p.url && (
+              <a href={p.url} target="_blank" rel="noopener" class="btn btn-primary">
+                {t.visit}
+                <Icon name="ArrowUpRight" size={16} />
+              </a>
+            )
+          }
+          {
+            media.length > 0 && (
+              <a href="#gallery" class="btn btn-ghost">
+                <Icon name="Images" size={16} />
+                {t.gallery} · {media.length}
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      <div data-reveal style="--d:300ms"><ProjectMeta project={p} lang={lang} showCategory={false} class="mt-14 sm:grid-cols-4" /></div>
+    </header>
+
+    {
+      hero && p.frame !== 'phone' && p.frame !== 'plain' && (
+        <div class="container-luxe mt-16">
+          <Frame src={hero.src} alt={hero.alt} frame={frameFor(hero.file, hero.external)} label={label} group={group} eager sizes="(min-width: 1400px) 1300px, 100vw" />
+        </div>
+      )
+    }
+
+    <section class="container-luxe mt-24 grid gap-14 lg:grid-cols-12" aria-labelledby="overview-title">
+      <div class="lg:col-span-4">
+        <h2 id="overview-title" data-reveal class="eyebrow">{t.overview}</h2>
+      </div>
+      <div class="space-y-6 lg:col-span-7 lg:col-start-6">
+        {
+          p.overview.map((para, i) => (
+            <p data-reveal style={`--d:${i * 80}ms`} class:list={['leading-relaxed text-pretty', i === 0 ? 'text-xl text-fg sm:text-2xl' : 'text-lg text-muted']}>
+              {tr(para, lang)}
+            </p>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      (p.highlights?.length || p.features) && (
+        <section class="container-luxe mt-24 grid gap-14 lg:grid-cols-12">
+          <div class="lg:col-span-4">
+            <h2 data-reveal class="eyebrow">{p.highlights?.length ? t.highlights : tr(p.features!.title, lang)}</h2>
+          </div>
+          <div class="lg:col-span-7 lg:col-start-6">
+            {p.highlights?.length ? (
+              <ul class="grid gap-px border border-line bg-line sm:grid-cols-2">
+                {p.highlights.map((h, i) => (
+                  <li data-reveal style={`--d:${i * 70}ms`} class="bg-bg p-6">
+                    <p class="font-serif text-2xl text-fg">{tr(h.title, lang)}</p>
+                    <p class="mt-2 text-sm leading-relaxed text-muted">{tr(h.text, lang)}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {p.features && (
+              <div class:list={[p.highlights?.length && 'mt-14']}>
+                {p.highlights?.length ? <h3 data-reveal class="font-mono text-[0.65rem] tracking-[0.2em] text-muted uppercase">{tr(p.features.title, lang)}</h3> : null}
+                <ul class="mt-4 grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
+                  {p.features.items.map((it, i) => (
+                    <li data-reveal style={`--d:${i * 40}ms`} class="flex items-center gap-4 border-b border-line py-4 text-fg-soft">
+                      <span class="font-mono text-xs text-gold">{String(i + 1).padStart(2, '0')}</span>
+                      {tr(it, lang)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    <section id="gallery" class="container-luxe mt-28" aria-labelledby="gallery-title">
+      <div class="flex items-end justify-between border-b border-line pb-6">
+        <h2 id="gallery-title" data-reveal class="font-serif text-4xl text-fg sm:text-5xl">{t.gallery}</h2>
+        <p data-reveal class="font-mono text-xs text-muted">{String(media.length).padStart(2, '0')} {t.photos}</p>
+      </div>
+      <div class:list={['mt-10 gap-5 sm:gap-6', p.frame === 'phone' ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'columns-1 sm:columns-2 lg:columns-3 [&>*]:mb-5 sm:[&>*]:mb-6 [&>*]:break-inside-avoid']}>
+        {
+          galleryItems.map((m, i) => (
+            <div>
+              <Frame
+                src={m.src}
+                alt={m.alt}
+                frame={frameFor(m.file, m.external)}
+                label={label}
+                group={group}
+                delay={(i % 3) * 100}
+                sizes={p.frame === 'phone' ? '(min-width: 1024px) 22vw, 45vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw'}
+                imgClass={p.frame === 'plain' ? 'mx-auto !w-auto max-w-full' : undefined}
+              />
+              <p class="mt-3 font-mono text-[0.62rem] tracking-[0.14em] text-muted uppercase">{m.alt.replace(`${p.name} — `, '')}</p>
+            </div>
+          ))
+        }
+        {
+          p.placeholders?.map((ph) => (
+            <div>
+              <Placeholder
+                class={p.frame === 'phone' ? 'aspect-[9/19]' : 'aspect-[4/3]'}
+                label={tr(ph, lang)}
+                note={t.placeholder}
+                hint={`src/assets/images/projects/${p.slug}/`}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <nav class="container-luxe mt-32 mb-8 grid border-t border-line sm:grid-cols-2" aria-label="Projects">
+      <a href={localePath(`/projects/${prev.slug}/`, lang)} class="group border-b border-line py-10 sm:border-r sm:border-b-0 sm:pr-10">
+        <span class="flex items-center gap-2 font-mono text-[0.65rem] tracking-[0.2em] text-muted uppercase">
+          <Icon name="ArrowLeft" size={14} class="transition-transform duration-500 group-hover:-translate-x-1" />{t.prev}
+        </span>
+        <span class="mt-3 block font-serif text-4xl text-fg transition-colors group-hover:text-gold sm:text-5xl">{prev.name}</span>
+      </a>
+      <a href={localePath(`/projects/${next.slug}/`, lang)} class="group py-10 text-right sm:pl-10">
+        <span class="flex items-center justify-end gap-2 font-mono text-[0.65rem] tracking-[0.2em] text-muted uppercase">
+          {t.next}<Icon name="ArrowRight" size={14} class="transition-transform duration-500 group-hover:translate-x-1" />
+        </span>
+        <span class="mt-3 block font-serif text-4xl text-fg transition-colors group-hover:text-gold sm:text-5xl">{next.name}</span>
+      </a>
+    </nav>
+  </article>
+</Layout>

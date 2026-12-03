@@ -1,0 +1,36 @@
+---
+import BrandIcon from './ui/BrandIcon.astro';
+import Icon from './ui/Icon.astro';
+import Logo from './ui/Logo.astro';
+import { ui } from '../data/ui';
+import { profile, links } from '../data/site';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line">
+  <div class="container-luxe flex flex-col gap-10 py-14 md:flex-row md:items-end md:justify-between">
+    <div>
+      <Logo class="mb-6 size-12 text-gold" title={profile.name} />
+      <p class="font-serif text-3xl text-fg sm:text-4xl">{profile.name}</p>
+      <p class="mt-3 font-mono text-[0.65rem] tracking-[0.2em] text-muted uppercase">{t.hero.roles.join(' · ')}</p>
+    </div>
+    <div class="flex flex-col gap-6 md:items-end">
+      <div class="flex items-center gap-5 text-muted">
+        <a href={`mailto:${links.email}`} class="transition-colors hover:text-gold" aria-label="Email"><Icon name="Mail" size={20} /></a>
+        <a href={links.linkedin} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-gold" aria-label="LinkedIn"><BrandIcon name="linkedin" /></a>
+        <a href={links.github} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-gold" aria-label="GitHub"><BrandIcon name="github" /></a>
+        <a href="#main" class="ml-2 flex items-center gap-2 border-l border-line pl-5 text-xs tracking-wide transition-colors hover:text-gold">
+          {t.footer.top} <Icon name="ArrowUp" size={14} />
+        </a>
+      </div>
+      <p class="text-xs text-muted">© {year} {profile.name}. {t.footer.rights} <span class="hidden sm:inline">{t.footer.built}</span></p>
+    </div>
+  </div>
+</footer>

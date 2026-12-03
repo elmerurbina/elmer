@@ -1,0 +1,142 @@
+---
+import Icon from '../ui/Icon.astro';
+import Frame from '../ui/Frame.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import ProjectMeta from '../ProjectMeta.astro';
+import ProjectVisual from '../ProjectVisual.astro';
+import { ui } from '../../data/ui';
+import { projects } from '../../data/projects';
+import { projectMedia, accentText } from '../../lib/projectMedia';
+import { tr, localePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang].projects;
+const [featured, ...rest] = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+const fm = projectMedia(featured, lang);
+const fGroup = `project-${featured.slug}`;
+const by = (file: string) => fm.find((m) => m.file === file) ?? fm[0];
+const mosaic = [by('animal-profile'), by('analytics-trends'), by('accounting-income-statement'), fm.find((m) => m.external)].filter(Boolean) as typeof fm;
+const mosaicFiles = new Set(mosaic.map((m) => m.file));
+const hiddenRest = fm.filter((m) => !mosaicFiles.has(m.file));
+---
+
+<section id="projects" class="relative py-28 sm:py-36" aria-labelledby="projects-title">
+  <div class="container-luxe">
+    <SectionHeader eyebrow={t.eyebrow} title={t.title} intro={t.intro} id="projects-title" />
+
+    <!-- Featured venture -->
+    <article class="relative mt-20 border-t border-line pt-12 lg:mt-28" aria-labelledby={`p-${featured.slug}`}>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p data-reveal class="flex items-center gap-3 font-mono text-[0.7rem] tracking-[0.2em] uppercase">
+          <span class="text-muted">{featured.number}</span>
+          <span class="h-px w-8 bg-gold" aria-hidden="true"></span>
+          <span class="text-gold">{t.featured}</span>
+        </p>
+        <p data-reveal class="font-mono text-[0.65rem] tracking-[0.16em] text-muted uppercase">{tr(featured.category, lang)}</p>
+      </div>
+
+      <div class="mt-10 grid gap-14 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-5">
+          <h3 id={`p-${featured.slug}`} class="display text-7xl sm:text-8xl xl:text-9xl" data-split>
+            <span class="split-line"><span>{featured.name}</span></span>
+          </h3>
+          <p data-reveal class:list={['mt-6 font-serif text-2xl italic sm:text-3xl', accentText[featured.accent]]}>
+            {tr(featured.tagline, lang)}
+          </p>
+          <p data-reveal style="--d:80ms" class="mt-6 leading-relaxed text-muted">{tr(featured.overview[2], lang)}</p>
+
+          <div data-reveal style="--d:140ms"><ProjectMeta project={featured} lang={lang} class="mt-10" /></div>
+
+          <ul class="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2">
+            {
+              featured.highlights?.map((h, i) => (
+                <li data-reveal style={`--d:${i * 80}ms`} class="bg-bg p-5">
+                  <p class="font-serif text-2xl text-fg">{tr(h.title, lang)}</p>
+                  <p class="mt-2 text-sm leading-relaxed text-muted">{tr(h.text, lang)}</p>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div data-reveal class="mt-10 flex flex-wrap gap-3">
+            <a href={localePath(`/projects/${featured.slug}/`, lang)} class="btn btn-primary group">
+              {t.view}
+              <Icon name="ArrowRight" size={16} class="transition-transform duration-500 group-hover:translate-x-1" />
+            </a>
+            {
+              featured.url && (
+                <a href={featured.url} target="_blank" rel="noopener" class="btn btn-ghost">
+                  {t.visit}
+                  <Icon name="ArrowUpRight" size={16} />
+                </a>
+              )
+            }
+          </div>
+        </div>
+
+        <!-- Editorial mosaic -->
+        <div class="grid grid-cols-6 gap-4 self-start sm:gap-5 lg:col-span-7">
+          {mosaic[0] && <Frame src={mosaic[0].src} alt={mosaic[0].alt} frame="browser" label="app.hatomaster.online" group={fGroup} eager class="col-span-6" sizes="(min-width: 1024px) 55vw, 100vw" />}
+          {mosaic[1] && <Frame src={mosaic[1].src} alt={mosaic[1].alt} frame="browser" label="app.hatomaster.online" group={fGroup} delay={150} class="col-span-6 sm:col-span-3" sizes="(min-width: 1024px) 28vw, 100vw" />}
+          {mosaic[2] && <Frame src={mosaic[2].src} alt={mosaic[2].alt} frame="browser" label="app.hatomaster.online" group={fGroup} delay={250} class="col-span-6 sm:col-span-3 sm:mt-12" sizes="(min-width: 1024px) 28vw, 100vw" />}
+          {
+            mosaic[3] && (
+              <figure class="col-span-6 grid items-end gap-4 sm:grid-cols-6">
+                <Frame src={mosaic[3].src} alt={mosaic[3].alt} frame="photo" group={fGroup} delay={150} class="sm:col-span-4" imgClass="aspect-[4/3] object-cover" sizes="(min-width: 1024px) 36vw, 100vw" />
+                <figcaption data-reveal class="font-serif text-lg leading-snug text-muted italic sm:col-span-2">{mosaic[3].alt}</figcaption>
+              </figure>
+            )
+          }
+          {hiddenRest.map((m) => <button type="button" hidden data-lightbox={fGroup} data-full={m.src.src} data-caption={m.alt} />)}
+        </div>
+      </div>
+    </article>
+
+    <!-- Other projects -->
+    <div class="mt-32 space-y-32 lg:mt-40 lg:space-y-40">
+      {
+        rest.map((p, i) => {
+          const flip = i % 2 === 1;
+          return (
+            <article class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16" aria-labelledby={`p-${p.slug}`}>
+              <div class:list={['lg:col-span-7', flip && 'lg:order-2']}>
+                <ProjectVisual project={p} lang={lang} />
+              </div>
+              <div class:list={['lg:col-span-5', flip && 'lg:order-1']}>
+                <p data-reveal class="flex items-center gap-3 font-mono text-[0.7rem] tracking-[0.2em] uppercase">
+                  <span class="text-gold">{p.number}</span>
+                  <span class="h-px w-8 bg-line-strong" aria-hidden="true" />
+                  <span class="text-muted">{tr(p.category, lang)}</span>
+                </p>
+                <h3 id={`p-${p.slug}`} data-reveal style="--d:60ms" class="display mt-6 text-5xl sm:text-6xl">
+                  {p.name}
+                </h3>
+                <p data-reveal style="--d:120ms" class:list={['mt-4 font-serif text-xl italic sm:text-2xl', accentText[p.accent]]}>
+                  {tr(p.tagline, lang)}
+                </p>
+                <p data-reveal style="--d:160ms" class="mt-5 leading-relaxed text-muted">{tr(p.summary, lang)}</p>
+                <div data-reveal style="--d:200ms"><ProjectMeta project={p} lang={lang} class="mt-8" /></div>
+                <div data-reveal style="--d:240ms" class="mt-8 flex flex-wrap items-center gap-6">
+                  <a href={localePath(`/projects/${p.slug}/`, lang)} class="group inline-flex items-center gap-3 text-sm font-medium text-fg">
+                    <span class="link-underline">{t.view}</span>
+                    <span class="grid size-10 place-items-center border border-line transition-all duration-500 group-hover:border-gold group-hover:bg-gold group-hover:text-charcoal">
+                      <Icon name="ArrowRight" size={16} />
+                    </span>
+                  </a>
+                  {p.url && (
+                    <a href={p.url} target="_blank" rel="noopener" class="link-underline inline-flex items-center gap-1 text-sm text-muted hover:text-gold">
+                      {t.visit} <Icon name="ArrowUpRight" size={14} />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

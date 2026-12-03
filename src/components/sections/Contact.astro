@@ -1,0 +1,148 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Icon from '../ui/Icon.astro';
+import BrandIcon from '../ui/BrandIcon.astro';
+import { ui } from '../../data/ui';
+import { links, contactEndpoint } from '../../data/site';
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang].contact;
+const f = t.form;
+const hasCv = fs.existsSync(path.join(process.cwd(), 'public', links.cv));
+
+const channels = [
+  { label: t.email, value: links.email, href: `mailto:${links.email}`, icon: 'mail' },
+  { label: 'LinkedIn', value: 'Elmer Urbina Meneses', href: links.linkedin, icon: 'linkedin' },
+  { label: 'GitHub', value: '@elmerurbina', href: links.github, icon: 'github' },
+] as const;
+
+const field =
+  'peer w-full border-0 border-b border-line-strong bg-transparent px-0 pt-6 pb-2 text-fg placeholder-transparent transition-colors duration-300 focus:border-gold focus:ring-0 focus:outline-none aria-[invalid=true]:border-red-400';
+const label =
+  'pointer-events-none absolute top-0 left-0 font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase transition-all duration-300 peer-placeholder-shown:top-6 peer-placeholder-shown:font-sans peer-placeholder-shown:text-base peer-placeholder-shown:tracking-normal peer-placeholder-shown:normal-case peer-focus:top-0 peer-focus:font-mono peer-focus:text-[0.62rem] peer-focus:tracking-[0.2em] peer-focus:text-gold peer-focus:uppercase';
+---
+
+<section id="contact" class="relative isolate overflow-hidden border-t border-line py-28 sm:py-36" aria-labelledby="contact-title">
+  <div aria-hidden="true" class="absolute -bottom-1/2 left-1/2 -z-10 h-[50rem] w-[70rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--green)_60%,transparent),transparent)] opacity-70"></div>
+
+  <div class="container-luxe">
+    <p data-reveal class="eyebrow">{t.eyebrow}</p>
+    <h2 id="contact-title" class="display mt-8 text-[3.2rem] text-balance sm:text-7xl lg:text-[7rem]" data-split>
+      {
+        t.title.split(/(?<=,)\s|(?<=\s)(?=something|algo)/).map((line, i) => (
+          <span class="split-line"><span style={`--d:${i * 120}ms`}>{line}</span></span>
+        ))
+      }
+    </h2>
+
+    <div class="mt-16 grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p data-reveal class="lede max-w-md">{t.text}</p>
+
+        <ul class="mt-12 border-t border-line">
+          {
+            channels.map((c, i) => (
+              <li data-reveal style={`--d:${i * 70}ms`}>
+                <a
+                  href={c.href}
+                  target={c.href.startsWith('http') ? '_blank' : undefined}
+                  rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  class="group flex items-center gap-5 border-b border-line py-5"
+                >
+                  <span class="grid size-11 shrink-0 place-items-center border border-line text-muted transition-all duration-500 group-hover:border-gold group-hover:text-gold">
+                    {c.icon === 'mail' ? <Icon name="Mail" size={18} /> : <BrandIcon name={c.icon} class="size-[18px]" />}
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">{c.label}</span>
+                    <span class="block truncate text-fg transition-colors group-hover:text-gold">{c.value}</span>
+                  </span>
+                  <Icon name="ArrowUpRight" size={18} class="text-muted transition-all duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-gold" />
+                </a>
+              </li>
+            ))
+          }
+          <li data-reveal style="--d:210ms">
+            {
+              hasCv ? (
+                <a href={links.cv} download class="group flex items-center gap-5 border-b border-line py-5">
+                  <span class="grid size-11 shrink-0 place-items-center border border-line text-muted transition-all duration-500 group-hover:border-gold group-hover:text-gold">
+                    <Icon name="FileText" size={18} />
+                  </span>
+                  <span class="flex-1">
+                    <span class="block font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">{t.cv}</span>
+                    <span class="block text-fg transition-colors group-hover:text-gold">{ui[lang].hero.ctaCv} (PDF)</span>
+                  </span>
+                  <Icon name="Download" size={18} class="text-muted group-hover:text-gold" />
+                </a>
+              ) : (
+                <div class="flex items-center gap-5 border-b border-line py-5 opacity-60">
+                  <span class="grid size-11 shrink-0 place-items-center border border-dashed border-line-strong text-muted">
+                    <Icon name="FileText" size={18} />
+                  </span>
+                  <span>
+                    <span class="block font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">{t.cv}</span>
+                    <span class="block text-fg">{ui[lang].hero.cvSoon}</span>
+                  </span>
+                </div>
+              )
+            }
+          </li>
+        </ul>
+      </div>
+
+      <form
+        data-reveal
+        style="--d:120ms"
+        data-contact-form
+        data-endpoint={contactEndpoint}
+        data-to={links.email}
+        data-required={f.required}
+        data-invalid-email={f.invalidEmail}
+        data-too-short={f.tooShort}
+        data-sending={f.sending}
+        data-success={f.success}
+        data-mailto={f.mailto}
+        data-error={f.error}
+        action={contactEndpoint || `mailto:${links.email}`}
+        method="post"
+        novalidate
+        class="glass p-6 sm:p-10 lg:col-span-6 lg:col-start-7"
+      >
+        <div class="grid gap-8 sm:grid-cols-2">
+          <div class="relative">
+            <input id="cf-name" name="name" type="text" autocomplete="name" required placeholder=" " class={field} aria-describedby="cf-name-err" />
+            <label for="cf-name" class={label}>{f.name}</label>
+            <p id="cf-name-err" data-error-for="name" class="mt-1.5 min-h-4 text-xs text-red-400" aria-live="polite"></p>
+          </div>
+          <div class="relative">
+            <input id="cf-email" name="email" type="email" autocomplete="email" required placeholder=" " class={field} aria-describedby="cf-email-err" />
+            <label for="cf-email" class={label}>{f.email}</label>
+            <p id="cf-email-err" data-error-for="email" class="mt-1.5 min-h-4 text-xs text-red-400" aria-live="polite"></p>
+          </div>
+          <div class="relative sm:col-span-2">
+            <input id="cf-subject" name="subject" type="text" placeholder=" " class={field} />
+            <label for="cf-subject" class={label}>{f.subject}</label>
+          </div>
+          <div class="relative sm:col-span-2">
+            <textarea id="cf-message" name="message" rows="5" required placeholder=" " class:list={[field, 'resize-none']} aria-describedby="cf-message-err"></textarea>
+            <label for="cf-message" class={label}>{f.message}</label>
+            <p id="cf-message-err" data-error-for="message" class="mt-1.5 min-h-4 text-xs text-red-400" aria-live="polite"></p>
+          </div>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+        </div>
+        <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <button type="submit" class="btn btn-primary group disabled:opacity-60">
+            <span data-label>{f.send}</span>
+            <Icon name="Send" size={16} class="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </button>
+          <p data-form-status role="status" class="text-sm text-muted data-[state=error]:text-red-400 data-[state=ok]:text-forest-bright"></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

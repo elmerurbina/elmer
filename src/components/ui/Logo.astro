@@ -1,0 +1,28 @@
+---
+/**
+ * The "E" monogram: a geometric E inside a hairline frame, with a small
+ * diamond on the middle arm. Drawn in currentColor so it follows the theme.
+ * The same mark is used for public/favicon.svg.
+ */
+interface Props {
+  class?: string;
+  title?: string;
+}
+const { class: className = 'size-10', title } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 40 40"
+  fill="currentColor"
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+>
+  <rect x="0.75" y="0.75" width="38.5" height="38.5" fill="none" stroke="currentColor" stroke-width="1" opacity="0.6" class="logo-frame"></rect>
+  <rect x="13" y="10" width="2.6" height="20"></rect>
+  <rect x="13" y="10" width="14" height="2.2" class="logo-arm"></rect>
+  <rect x="13" y="18.9" width="9" height="2.2" class="logo-arm logo-mid"></rect>
+  <rect x="13" y="27.8" width="14" height="2.2" class="logo-arm"></rect>
+  <path d="M25.6 18 28.6 20 25.6 22 22.6 20Z" class="logo-spark"></path>
+</svg>

@@ -1,0 +1,31 @@
+---
+/**
+ * A clearly labelled empty frame for a photo that has not been provided yet.
+ * In development it also shows where to put the file.
+ */
+interface Props {
+  label: string;
+  note: string;
+  hint?: string;
+  class?: string;
+}
+const { label, note, hint, class: className = 'aspect-[4/3]' } = Astro.props;
+---
+
+<figure
+  class:list={[
+    'relative grid place-items-center overflow-hidden border border-dashed border-line-strong bg-placeholder p-6 text-center',
+    className,
+  ]}
+  data-placeholder
+>
+  <svg aria-hidden="true" class="absolute inset-0 size-full text-line" preserveAspectRatio="none">
+    <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" stroke-width="1"></line>
+    <line x1="100%" y1="0" x2="0" y2="100%" stroke="currentColor" stroke-width="1"></line>
+  </svg>
+  <figcaption class="relative max-w-[16rem] bg-placeholder px-3 py-2">
+    <span class="block font-mono text-[0.65rem] tracking-[0.2em] text-gold uppercase">{note}</span>
+    <span class="mt-1.5 block font-serif text-lg leading-tight text-fg-soft">{label}</span>
+    {import.meta.env.DEV && hint && <span class="mt-2 block font-mono text-[0.6rem] break-all text-muted">{hint}</span>}
+  </figcaption>
+</figure>
