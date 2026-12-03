@@ -1,0 +1,125 @@
+---
+import { t, type Lang } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { nav } = t[lang];
+const links = [
+  { href: '#projects', label: nav.projects },
+  { href: '#about', label: nav.about },
+  { href: '#achievements', label: nav.achievements },
+  { href: '#skills', label: nav.skills },
+  { href: '#contact', label: nav.contact },
+];
+const home = lang === 'en' ? '/' : '/es/';
+---
+
+<header
+  id="site-header"
+  class="group fixed inset-x-0 top-0 z-50 transition-all duration-500 [&.scrolled]:border-b [&.scrolled]:border-white/10 [&.scrolled]:bg-ink-950/70 [&.scrolled]:backdrop-blur-xl"
+>
+  <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8 group-[.scrolled]:h-14 transition-[height] duration-500">
+    <a href={home} class="group/logo flex items-center gap-2.5 font-display text-lg font-bold text-white">
+      <span
+        class="grid size-8 place-items-center rounded-lg bg-linear-to-br from-brand-500 to-accent-400 text-sm text-white shadow-lg shadow-brand-500/30 transition-transform duration-500 group-hover/logo:rotate-[360deg]"
+        >EU</span
+      >
+      <span>Elmer Urbina</span>
+    </a>
+
+    <ul class="hidden items-center gap-1 md:flex">
+      {
+        links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              data-nav-link
+              class="relative rounded-full px-3.5 py-2 text-sm font-medium text-slate-400 transition-colors hover:text-white [&.is-active]:text-white after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-linear-to-r after:from-brand-400 after:to-accent-400 after:transition-transform after:duration-300 hover:after:scale-x-100 [&.is-active]:after:scale-x-100"
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="flex items-center gap-2">
+      <div class="glass flex rounded-full p-0.5 text-xs font-semibold" role="group" aria-label="Language">
+        <a
+          href="/"
+          hreflang="en"
+          aria-current={lang === 'en' ? 'true' : undefined}
+          class:list={[
+            'rounded-full px-2.5 py-1 transition-colors',
+            lang === 'en' ? 'bg-white text-ink-950' : 'text-slate-400 hover:text-white',
+          ]}>EN</a
+        >
+        <a
+          href="/es/"
+          hreflang="es"
+          aria-current={lang === 'es' ? 'true' : undefined}
+          class:list={[
+            'rounded-full px-2.5 py-1 transition-colors',
+            lang === 'es' ? 'bg-white text-ink-950' : 'text-slate-400 hover:text-white',
+          ]}>ES</a
+        >
+      </div>
+
+      <button
+        id="menu-toggle"
+        type="button"
+        class="glass grid size-9 place-items-center rounded-full text-white md:hidden"
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span class="relative block h-3 w-4">
+          <span class="menu-line absolute top-0 left-0 h-0.5 w-4 rounded bg-current transition-all duration-300"></span>
+          <span class="menu-line absolute top-1.25 left-0 h-0.5 w-4 rounded bg-current transition-all duration-300"></span>
+          <span class="menu-line absolute top-2.5 left-0 h-0.5 w-4 rounded bg-current transition-all duration-300"></span>
+        </span>
+      </button>
+    </div>
+  </nav>
+
+  <div
+    id="mobile-menu"
+    class="pointer-events-none absolute inset-x-3 top-full origin-top scale-95 rounded-2xl border border-white/10 bg-ink-900/95 p-2 opacity-0 shadow-2xl backdrop-blur-xl transition-all duration-300 md:hidden [&.open]:pointer-events-auto [&.open]:scale-100 [&.open]:opacity-100"
+  >
+    <ul class="flex flex-col">
+      {
+        links.map((l, i) => (
+          <li>
+            <a
+              href={l.href}
+              class="block rounded-xl px-4 py-3 text-base font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+              style={`transition-delay:${i * 30}ms`}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  const lines = toggle?.querySelectorAll<HTMLElement>('.menu-line');
+  const setOpen = (open: boolean) => {
+    menu?.classList.toggle('open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    if (lines) {
+      lines[0].style.transform = open ? 'translateY(5px) rotate(45deg)' : '';
+      lines[1].style.opacity = open ? '0' : '';
+      lines[2].style.transform = open ? 'translateY(-5px) rotate(-45deg)' : '';
+    }
+  };
+  toggle?.addEventListener('click', () => setOpen(!menu?.classList.contains('open')));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+</script>
