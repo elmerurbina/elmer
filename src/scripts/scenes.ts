@@ -6,13 +6,18 @@
  *               six gold markers (one per skill group) orbit it.
  *   delivery  — three meshing gears slide into place and drive each other,
  *               with milestones lighting up along an orbit.
+ *   founder · scrum · idea · podium · globe — one small model per leadership role.
+ *   rings · field · waves — faint section backgrounds (soft skills, technical
+ *               skills, contact).
+ *
+ * All scenes share one WebGL renderer (see mount) and draw into their own canvas.
  *
  * Palette: theme colours read from CSS variables (muted ivory/charcoal + gold).
  * Rendering pauses off-screen; with reduced motion a single still frame is drawn.
  */
 import * as THREE from 'three';
 
-export type SceneKind = 'skills' | 'delivery';
+export type SceneKind = 'skills' | 'delivery' | 'founder' | 'scrum' | 'idea' | 'podium' | 'globe' | 'rings' | 'field' | 'waves';
 
 type Palette = { gold: THREE.Color; fg: THREE.Color; muted: THREE.Color; bg: THREE.Color };
 type Built = {
@@ -283,24 +288,390 @@ function buildDelivery(): Built {
 }
 
 /* ------------------------------------------------------------------ */
-/* Mount                                                               */
+/* Leadership roles: one small model each (forest-green band)          */
 /* ------------------------------------------------------------------ */
+const forest: Palette = {
+  gold: new THREE.Color('#c6a56b'),
+  fg: new THREE.Color('#f5f3ee'),
+  muted: new THREE.Color('#9fb5ab'),
+  bg: new THREE.Color('#123d32'),
+};
+const goldStd = (p: Palette, e = 0.15) =>
+  new THREE.MeshStandardMaterial({ color: p.gold, metalness: 0.35, roughness: 0.38, emissive: p.gold, emissiveIntensity: e, flatShading: true });
+const ivoryStd = (p: Palette) => new THREE.MeshStandardMaterial({ color: p.fg, metalness: 0.15, roughness: 0.5, flatShading: true });
+const lineMat = (c: THREE.Color, opacity: number) => new THREE.MeshBasicMaterial({ color: c, wireframe: true, transparent: true, opacity });
+const ring = (r: number, c: THREE.Color, opacity: number) =>
+  new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 6, 128), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity }));
+
+/** Founder: a crystal rises, seven team members orbit it. */
+function buildFounder(p: Palette): Built {
+  const group = new THREE.Group();
+  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), goldStd(p, 0.2));
+  crystal.scale.set(0.75, 1.35, 0.75);
+  const shell = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), lineMat(p.fg, 0.35));
+  shell.scale.set(0.95, 1.6, 0.95);
+  const base = ring(1.05, p.muted, 0.5);
+  base.rotation.x = Math.PI / 2;
+  base.position.y = -0.95;
+  const orbit = new THREE.Group();
+  orbit.rotation.set(0.35, 0, 0.15);
+  const team = Array.from({ length: 7 }, (_, i) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), ivoryStd(p));
+    orbit.add(m);
+    return { m, a: (i / 7) * Math.PI * 2 };
+  });
+  const teamRing = ring(1.2, p.gold, 0.35);
+  teamRing.rotation.x = Math.PI / 2;
+  orbit.add(teamRing);
+  group.add(crystal, shell, base, orbit);
+  return {
+    group,
+    camera: [0, 0.2, 5.4],
+    update: (t) => {
+      const rise = ease(t / 1.6);
+      crystal.position.y = -1.2 * (1 - rise) + Math.sin(t * 1.2) * 0.06;
+      crystal.scale.setScalar(0.4 + 0.6 * rise).multiply(new THREE.Vector3(0.75, 1.35, 0.75));
+      crystal.rotation.y = t * 0.6;
+      shell.rotation.y = -t * 0.3;
+      team.forEach(({ m, a }, i) => {
+        const ang = a + t * 0.5;
+        m.position.set(Math.cos(ang) * 1.2, Math.sin(t * 2 + i) * 0.04, Math.sin(ang) * 1.2);
+        m.scale.setScalar(ease((t - 0.3 - i * 0.12) / 0.6));
+      });
+    },
+  };
+}
+
+/** Scrum: a sprint loop with a runner, backlog items rising into place. */
+function buildScrum(p: Palette): Built {
+  const group = new THREE.Group();
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.03, 10, 96), ivoryStd(p));
+  loop.rotation.x = Math.PI / 3;
+  const runner = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 18), goldStd(p, 0.35));
+  const discs = Array.from({ length: 4 }, (_, i) => {
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 6), i % 2 ? ivoryStd(p) : goldStd(p));
+    group.add(d);
+    return d;
+  });
+  group.add(loop, runner);
+  const tiltQ = new THREE.Euler(Math.PI / 3, 0, 0);
+  const v = new THREE.Vector3();
+  return {
+    group,
+    camera: [0, 0.4, 5.2],
+    update: (t) => {
+      const a = t * 1.4;
+      v.set(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0).applyEuler(tiltQ);
+      runner.position.copy(v);
+      // each sprint (one lap) moves a backlog item up onto the "done" stack
+      const lap = a / (Math.PI * 2);
+      discs.forEach((d, i) => {
+        const k = ease(((lap % 4) - i) * 1.2);
+        d.position.set(0, -0.3 + i * 0.16 * k - (1 - k) * 0.5, 0);
+        d.rotation.y = t * 0.4 + i * 0.5;
+        d.scale.setScalar(0.55 + 0.45 * k);
+      });
+      group.rotation.y = Math.sin(t * 0.3) * 0.4;
+    },
+  };
+}
+
+/** INNOVATON: an idea — a glowing core in a turning icosahedron, sparks flying out. */
+function buildIdea(p: Palette): Built {
+  const group = new THREE.Group();
+  const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 0), lineMat(p.gold, 0.7));
+  const coreMat = new THREE.MeshStandardMaterial({ color: p.fg, emissive: p.gold, emissiveIntensity: 0.4, roughness: 0.3 });
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 2), coreMat);
+  const sparks = Array.from({ length: 14 }, () => {
+    const s = new THREE.Mesh(new THREE.TetrahedronGeometry(0.06, 0), goldStd(p, 0.4));
+    group.add(s);
+    return { s, dir: new THREE.Vector3().randomDirection(), off: Math.random() };
+  });
+  group.add(cage, core);
+  return {
+    group,
+    camera: [0, 0, 5],
+    update: (t) => {
+      cage.rotation.set(t * 0.4, t * 0.6, 0);
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+      coreMat.emissiveIntensity = 0.25 + pulse * 0.5;
+      core.scale.setScalar(0.92 + pulse * 0.12);
+      sparks.forEach(({ s, dir, off }) => {
+        const k = (t * 0.45 + off) % 1;
+        s.position.copy(dir).multiplyScalar(0.5 + k * 1.3);
+        s.scale.setScalar(Math.sin(k * Math.PI));
+        s.rotation.set(t * 3, t * 2, 0);
+      });
+    },
+  };
+}
+
+/** Rally Nacional: a podium, first place in gold, a trophy spinning above. */
+function buildPodium(p: Palette): Built {
+  const group = new THREE.Group();
+  const heights = [0.55, 0.95, 0.38];
+  const blocks = heights.map((h, i) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, h, 6), i === 1 ? goldStd(p, 0.2) : ivoryStd(p));
+    b.position.x = (i - 1) * 0.72;
+    group.add(b);
+    return { b, h };
+  });
+  const trophy = new THREE.Group();
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.08, 0.3, 8, 1, true), goldStd(p, 0.3));
+  (cup.material as THREE.Material).side = THREE.DoubleSide;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 8), goldStd(p, 0.3));
+  stem.position.y = -0.22;
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 8), goldStd(p, 0.3));
+  foot.position.y = -0.3;
+  trophy.add(cup, stem, foot);
+  group.add(trophy);
+  // three editions: three stars orbiting the trophy
+  const stars = Array.from({ length: 3 }, () => {
+    const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), goldStd(p, 0.5));
+    group.add(s);
+    return s;
+  });
+  group.position.y = -0.35;
+  return {
+    group,
+    camera: [0, 0.6, 5.2],
+    update: (t) => {
+      blocks.forEach(({ b, h }, i) => {
+        const k = ease((t - i * 0.2) / 1.1);
+        b.scale.y = Math.max(k, 0.001);
+        b.position.y = (h * k) / 2 - 0.4;
+      });
+      const top = heights[1] - 0.4;
+      trophy.position.y = top + 0.45 + Math.sin(t * 1.5) * 0.05;
+      trophy.rotation.y = t * 0.9;
+      trophy.scale.setScalar(ease((t - 0.8) / 0.8));
+      stars.forEach((s, i) => {
+        const a = t * 1.1 + (i * Math.PI * 2) / 3;
+        s.position.set(Math.cos(a) * 0.5, top + 0.45 + Math.sin(a * 2) * 0.08, Math.sin(a) * 0.5);
+        s.rotation.y = t * 2;
+      });
+      group.rotation.y = Math.sin(t * 0.35) * 0.5;
+    },
+  };
+}
+
+/** Rally Latinoamericano: a turning globe with markers and an orbit. */
+function buildGlobe(p: Palette): Built {
+  const group = new THREE.Group();
+  const globe = new THREE.Group();
+  globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.95, 18, 12), lineMat(p.fg, 0.28)));
+  globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.93, 32, 24), new THREE.MeshStandardMaterial({ color: p.bg, roughness: 0.9, transparent: true, opacity: 0.55 })));
+  const markers = [
+    [12.9, -85.2],
+    [4.6, -74.1],
+    [-12.0, -77.0],
+  ].map(([lat, lon]) => {
+    const phi = ((90 - lat) * Math.PI) / 180;
+    const th = ((lon + 180) * Math.PI) / 180;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 14), goldStd(p, 0.6));
+    m.position.setFromSphericalCoords(0.97, phi, th);
+    globe.add(m);
+    return m;
+  });
+  globe.rotation.z = 0.35;
+  const orbit = new THREE.Group();
+  orbit.rotation.set(1.25, 0.3, 0);
+  orbit.add(ring(1.35, p.gold, 0.45));
+  const sat = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 14), ivoryStd(p));
+  const spin = new THREE.Group();
+  sat.position.x = 1.35;
+  spin.add(sat);
+  orbit.add(spin);
+  group.add(globe, orbit);
+  return {
+    group,
+    camera: [0, 0, 5.2],
+    update: (t) => {
+      globe.rotation.y = 1.2 + t * 0.35;
+      spin.rotation.z = t * 0.9;
+      markers.forEach((m, i) => m.scale.setScalar(1 + 0.35 * Math.max(0, Math.sin(t * 2.2 - i * 1.3))));
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Section backgrounds (faint, behind content)                         */
+/* ------------------------------------------------------------------ */
+
+/** Soft skills: interlinked rings with travellers — people working together. */
+function buildRings(p: Palette): Built {
+  const group = new THREE.Group();
+  const loops = Array.from({ length: 5 }, (_, i) => {
+    const pivot = new THREE.Group();
+    pivot.rotation.set(rand(0, Math.PI), rand(0, Math.PI), rand(0, Math.PI));
+    const r = 1.9 + i * 0.28;
+    pivot.add(ring(r, i === 2 ? p.gold : p.fg, i === 2 ? 0.45 : 0.18));
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), i === 2 ? goldStd(p, 0.5) : ivoryStd(p));
+    const spin = new THREE.Group();
+    dot.position.x = r;
+    spin.add(dot);
+    pivot.add(spin);
+    group.add(pivot);
+    return { pivot, spin, speed: rand(0.15, 0.35) * (i % 2 ? 1 : -1) };
+  });
+  return {
+    group,
+    camera: [0, 0, 9],
+    update: (t) => {
+      loops.forEach((l, i) => {
+        l.spin.rotation.z = t * l.speed * 2;
+        l.pivot.rotation.y += 0.0008 * (i + 1);
+      });
+      group.rotation.x = Math.sin(t * 0.1) * 0.2;
+    },
+  };
+}
+
+/** Technical skills: a slow field of drifting wireframe solids. */
+function buildField(p: Palette): Built {
+  const group = new THREE.Group();
+  const geos = [
+    new THREE.IcosahedronGeometry(0.35, 0),
+    new THREE.OctahedronGeometry(0.35, 0),
+    new THREE.TetrahedronGeometry(0.38, 0),
+    new THREE.DodecahedronGeometry(0.32, 0),
+    new THREE.TorusGeometry(0.28, 0.05, 6, 18),
+  ];
+  const fgLine = lineMat(p.fg, 0.16);
+  const goldLine = lineMat(p.gold, 0.42);
+  const items = Array.from({ length: 30 }, (_, i) => {
+    const m = new THREE.Mesh(geos[i % geos.length], i % 6 === 0 ? goldLine : fgLine);
+    const base = new THREE.Vector3(rand(-7, 7), rand(-4.5, 4.5), rand(-4, 1));
+    m.scale.setScalar(rand(0.7, 1.6));
+    group.add(m);
+    return { m, base, spin: new THREE.Vector3(rand(-0.4, 0.4), rand(-0.4, 0.4), 0), speed: rand(0.08, 0.2) };
+  });
+  return {
+    group,
+    camera: [0, 0, 9],
+    update: (t) => {
+      items.forEach(({ m, base, spin, speed }) => {
+        const y = ((base.y + 4.5 + t * speed) % 9) - 4.5;
+        m.position.set(base.x + Math.sin(t * 0.3 + base.z) * 0.3, y, base.z);
+        m.rotation.set(t * spin.x, t * spin.y, 0);
+      });
+    },
+    recolor: (c) => {
+      fgLine.color.copy(c.fg);
+      goldLine.color.copy(c.gold);
+    },
+  };
+}
+
+/** Contact: a landscape of points rolling like a calm sea — the horizon ahead. */
+function buildWaves(p: Palette): Built {
+  const group = new THREE.Group();
+  const cols = 90;
+  const rows = 46;
+  const pos = new Float32Array(cols * rows * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ color: p.gold, size: 0.035, transparent: true, opacity: 0.55, sizeAttenuation: true });
+  const pts = new THREE.Points(geo, mat);
+  group.add(pts);
+  group.rotation.x = -1.15;
+  group.position.y = -1.4;
+  return {
+    group,
+    camera: [0, 0, 8],
+    update: (t) => {
+      let k = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = (c / (cols - 1) - 0.5) * 16;
+          const y = (r / (rows - 1) - 0.5) * 8;
+          const z = Math.sin(x * 0.6 + t * 0.8) * 0.25 + Math.cos(y * 0.9 + t * 0.6) * 0.2 + Math.sin((x + y) * 0.3 + t) * 0.15;
+          pos[k++] = x;
+          pos[k++] = y;
+          pos[k++] = z;
+        }
+      }
+      geo.attributes.position.needsUpdate = true;
+    },
+    recolor: (c) => mat.color.copy(c.gold),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Mount: one shared WebGL renderer draws every scene into its own 2D  */
+/* canvas, so any number of scenes stays within browser context limits */
+/* ------------------------------------------------------------------ */
+const builders: Record<SceneKind, (p: Palette) => Built> = {
+  skills: buildSkills,
+  delivery: () => buildDelivery(),
+  founder: buildFounder,
+  scrum: buildScrum,
+  idea: buildIdea,
+  podium: buildPodium,
+  globe: buildGlobe,
+  rings: buildRings,
+  field: buildField,
+  waves: buildWaves,
+};
+/** Scenes on the always-green leadership band use fixed colours. */
+const fixedPalette: Partial<Record<SceneKind, Palette>> = {
+  founder: forest,
+  scrum: forest,
+  idea: forest,
+  podium: forest,
+  globe: forest,
+  rings: forest,
+};
+const isBackground = (k: SceneKind) => k === 'rings' || k === 'field' || k === 'waves';
+
+type Instance = { frame: (dt: number) => void };
+let gl: { renderer: THREE.WebGLRenderer; w: number; h: number } | null = null;
+const active = new Set<Instance>();
+let raf = 0;
+let last = 0;
+
+function sharedRenderer() {
+  if (gl) return gl;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setClearColor(0x000000, 0);
+  renderer.setScissorTest(true);
+  gl = { renderer, w: 0, h: 0 };
+  return gl;
+}
+function tick(now: number) {
+  // real time, but a long gap (tab hidden) counts as one short step
+  const gap = (now - last) / 1000;
+  const dt = gap > 1 ? 0.05 : gap;
+  last = now;
+  active.forEach((i) => i.frame(dt));
+  raf = active.size ? requestAnimationFrame(tick) : 0;
+}
+function activate(i: Instance) {
+  active.add(i);
+  if (!raf) {
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+}
+
 export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () => void {
-  let renderer: THREE.WebGLRenderer;
+  let shared: NonNullable<typeof gl>;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+    shared = sharedRenderer();
   } catch {
     host.dataset.sceneFailed = 'true';
     return () => {};
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.domElement.setAttribute('aria-hidden', 'true');
-  renderer.domElement.style.display = 'block';
-  host.appendChild(renderer.domElement);
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'display:block;width:100%;height:100%';
+  host.appendChild(canvas);
+  const ctx = canvas.getContext('2d')!;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
   const key = new THREE.DirectionalLight(0xfff3e0, 2.1);
   key.position.set(3, 4, 5);
@@ -310,8 +681,8 @@ export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () =>
   fill.position.set(-2.5, 1.5, 3);
   scene.add(key, rim, fill);
 
-  const palette = readPalette();
-  const built = kind === 'skills' ? buildSkills(palette) : buildDelivery();
+  const fixed = fixedPalette[kind];
+  const built = builders[kind](fixed ?? readPalette());
   const tilt = new THREE.Group();
   tilt.add(built.group);
   scene.add(tilt);
@@ -319,86 +690,88 @@ export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () =>
   camera.position.set(cx, cy, cz);
   camera.lookAt(0, 0, 0);
 
-  const resize = () => {
-    const w = host.clientWidth;
-    const h = host.clientHeight;
+  const dprCap = isBackground(kind) ? 1.25 : 2;
+  const draw = () => {
+    const w = canvas.width;
+    const h = canvas.height;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    camera.aspect = w / h;
-    // keep the model fully in frame on narrow hosts
-    camera.position.z = cz * Math.max(1, 1 / camera.aspect);
-    camera.updateProjectionMatrix();
-    if (still || !running) renderer.render(scene, camera);
+    if (w > shared.w || h > shared.h) {
+      shared.w = Math.max(shared.w, w);
+      shared.h = Math.max(shared.h, h);
+      shared.renderer.setSize(shared.w, shared.h, false);
+    }
+    const r = shared.renderer;
+    r.setViewport(0, 0, w, h);
+    r.setScissor(0, 0, w, h);
+    r.clear();
+    r.render(scene, camera);
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(r.domElement, 0, shared.h - h, w, h, 0, 0, w, h);
   };
 
-  // Pointer tilt
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+    const w = Math.round(host.clientWidth * dpr);
+    const h = Math.round(host.clientHeight * dpr);
+    if (!w || !h) return;
+    canvas.width = w;
+    canvas.height = h;
+    camera.aspect = w / h;
+    camera.position.z = isBackground(kind) ? cz : cz * Math.max(1, 1 / camera.aspect);
+    camera.updateProjectionMatrix();
+    draw();
+  };
+
+  // Gentle pointer tilt for the models (not the backgrounds)
   const target = { x: 0, y: 0 };
   const onPointer = (e: PointerEvent) => {
     const r = host.getBoundingClientRect();
     target.y = ((e.clientX - r.left) / r.width - 0.5) * 0.5;
     target.x = ((e.clientY - r.top) / r.height - 0.5) * 0.35;
   };
-  const section = host.closest('section') ?? host;
-  if (!still) section.addEventListener('pointermove', onPointer as EventListener);
+  const section = host.closest('li, article, section') ?? host;
+  const tiltable = !still && !isBackground(kind);
+  if (tiltable) section.addEventListener('pointermove', onPointer as EventListener);
 
-  let raf = 0;
-  let running = false;
   let t = 0;
-  let last = performance.now();
-  const frame = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    t += dt;
-    built.update(t, dt);
-    tilt.rotation.x += (target.x - tilt.rotation.x) * 0.05;
-    tilt.rotation.y += (target.y - tilt.rotation.y) * 0.05;
-    renderer.render(scene, camera);
-    raf = requestAnimationFrame(frame);
-  };
-  const start = () => {
-    if (running || still) return;
-    running = true;
-    last = performance.now();
-    raf = requestAnimationFrame(frame);
-  };
-  const stop = () => {
-    running = false;
-    cancelAnimationFrame(raf);
+  const inst: Instance = {
+    frame: (dt) => {
+      t += dt;
+      built.update(t, dt);
+      tilt.rotation.x += (target.x - tilt.rotation.x) * 0.05;
+      tilt.rotation.y += (target.y - tilt.rotation.y) * 0.05;
+      draw();
+    },
   };
 
   const ro = new ResizeObserver(resize);
   ro.observe(host);
-  resize();
 
-  if (still) {
-    // assembled pose: skills hold at ~half cycle, gears fully in
-    built.update(kind === 'skills' ? 7 : 4, 0);
-    renderer.render(scene, camera);
-  }
+  if (still) built.update(kind === 'skills' ? 7 : 4, 0);
+  resize();
 
   let inView = false;
   const io = new IntersectionObserver(
     ([e]) => {
       inView = e.isIntersecting;
-      if (inView) start();
-      else stop();
+      if (inView && !still && !document.hidden) activate(inst);
+      else active.delete(inst);
     },
     { rootMargin: '100px' },
   );
   io.observe(host);
-  const onVis = () => (document.hidden ? stop() : inView && start());
+  const onVis = () => (document.hidden ? active.delete(inst) : inView && !still && activate(inst));
   document.addEventListener('visibilitychange', onVis);
 
   const mo = new MutationObserver(() => {
+    if (fixed) return;
     built.recolor?.(readPalette());
-    if (still || !running) renderer.render(scene, camera);
+    draw();
   });
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   return () => {
-    stop();
+    active.delete(inst);
     io.disconnect();
     ro.disconnect();
     mo.disconnect();
@@ -410,7 +783,6 @@ export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () =>
       const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
       (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((m) => m.dispose());
     });
-    renderer.dispose();
-    renderer.domElement.remove();
+    canvas.remove();
   };
 }

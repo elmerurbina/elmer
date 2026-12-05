@@ -109,9 +109,11 @@ const hm = projects.find((p) => p.slug === 'hatomaster');
     <ellipse cx="250" cy="300" rx="200" ry="250" stroke="var(--line-strong)" stroke-dasharray="2 8" transform="rotate(14 250 300)"></ellipse>
   </svg>
 
+  <div class="phone-fade absolute inset-0">
   <div class="phone-tilt absolute inset-0 grid place-items-center" data-phone-tilt>
     <!-- Phone -->
     <div class="phone" role="img" aria-label={t.visualAlt}>
+      <div class="phone-back" aria-hidden="true"><span class="phone-cam"></span><Logo class="size-14 text-[#c6a56b]" /></div>
       <div class="phone-screen">
         <!-- status bar -->
         <div class="flex items-center justify-between px-5 pt-3 text-[0.62rem] font-semibold text-[#0d100d]">
@@ -198,7 +200,10 @@ const hm = projects.find((p) => p.slug === 'hatomaster');
       </div>
     </div>
 
-    <!-- Floating highlight cards (superposed over the phone in 3D) -->
+  </div>
+  </div>
+
+  <!-- Floating highlight cards (in front of the phone) -->
     {
       rally && rallyLast && (
         <div class="float-card left-[-2%] top-[14%]" style="--k:0">
@@ -228,18 +233,25 @@ const hm = projects.find((p) => p.slug === 'hatomaster');
         </div>
       )
     }
-  </div>
 </div>
 
 <style>
   .phone-stage {
     perspective: 1600px;
+    transform-style: preserve-3d;
+  }
+  /* The phone performs on its own: turns, lies down, shows its back,
+     spins away, reappears from another angle and returns. 26s loop. */
+  /* Fades live on this un-rotated wrapper: opacity on the rotating element
+     would flatten the 3D and show the screen through the back. */
+  .phone-fade {
+    perspective: 1600px;
+    animation: phone-fade 26s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
   .phone-tilt {
     transform-style: preserve-3d;
-    transform: rotateX(var(--rx, 14deg)) rotateY(var(--ry, -28deg)) rotateZ(6deg);
-    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-    animation: phone-float 9s ease-in-out infinite;
+    transform: translateY(0) rotateX(14deg) rotateY(-28deg) rotateZ(6deg) scale(1);
+    animation: phone-show 26s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
   .phone {
     position: relative;
@@ -254,6 +266,45 @@ const hm = projects.find((p) => p.slug === 'hatomaster');
       -30px 50px 80px -30px rgb(0 0 0 / 0.65),
       -8px 14px 30px -12px rgb(0 0 0 / 0.5);
     transform-style: preserve-3d;
+  }
+  .phone-back {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 2.6rem;
+    background: radial-gradient(120% 80% at 30% 20%, #2c3431, #121514 60%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    transform: rotateY(180deg) translateZ(1px);
+    backface-visibility: hidden;
+  }
+  .phone-cam {
+    position: absolute;
+    top: 6%;
+    left: 9%;
+    width: 34%;
+    aspect-ratio: 1;
+    border-radius: 28%;
+    background: #1b201e;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 6px 16px rgb(0 0 0 / 0.4);
+  }
+  .phone-cam::before,
+  .phone-cam::after {
+    content: '';
+    position: absolute;
+    width: 38%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #3b4a52, #07090a 70%);
+    box-shadow: 0 0 0 2px #2a302d;
+  }
+  .phone-cam::before {
+    top: 10%;
+    left: 10%;
+  }
+  .phone-cam::after {
+    bottom: 10%;
+    right: 10%;
   }
   /* side buttons for depth */
   .phone::before,
@@ -280,12 +331,11 @@ const hm = projects.find((p) => p.slug === 'hatomaster');
     overflow: hidden;
     border-radius: 2.1rem;
     background: #f8f7f9;
+    backface-visibility: hidden;
+    transform: translateZ(1px);
   }
   .phone-feed {
     animation: phone-feed 60s linear infinite;
-  }
-  .phone:hover .phone-feed {
-    animation-play-state: paused;
   }
 
   .float-card {
@@ -306,13 +356,60 @@ const hm = projects.find((p) => p.slug === 'hatomaster');
     animation-delay: calc(var(--k) * 5s + 1.2s);
   }
 
-  @keyframes phone-float {
+  @keyframes phone-show {
+    /* hero pose */
     0%,
-    100% {
-      translate: 0 0;
+    10% {
+      transform: translateY(0) rotateX(14deg) rotateY(-28deg) rotateZ(6deg) scale(1);
     }
-    50% {
-      translate: 0 -12px;
+    /* turns to face the other way */
+    18% {
+      transform: translateY(-14px) rotateX(8deg) rotateY(24deg) rotateZ(-5deg) scale(1);
+    }
+    /* lies down (landscape, on its side) */
+    28%,
+    34% {
+      transform: translateY(10px) rotateX(56deg) rotateY(0deg) rotateZ(-90deg) scale(0.92);
+    }
+    /* stands up showing its back */
+    44% {
+      transform: translateY(-6px) rotateX(8deg) rotateY(180deg) rotateZ(4deg) scale(0.95);
+    }
+    /* spins away and vanishes */
+    52% {
+      transform: translateY(-40px) rotateX(-20deg) rotateY(320deg) rotateZ(18deg) scale(0.55);
+    }
+    /* (invisible) moves to another angle */
+    58% {
+      transform: translateY(60px) rotateX(-40deg) rotateY(-150deg) rotateZ(-20deg) scale(0.55);
+    }
+    /* reappears from below, tilted the other way */
+    68% {
+      transform: translateY(0) rotateX(-14deg) rotateY(-24deg) rotateZ(-8deg) scale(1);
+    }
+    /* lies back, looking up */
+    78%,
+    82% {
+      transform: translateY(14px) rotateX(48deg) rotateY(-12deg) rotateZ(14deg) scale(0.95);
+    }
+    /* home */
+    92%,
+    100% {
+      transform: translateY(0) rotateX(14deg) rotateY(-28deg) rotateZ(6deg) scale(1);
+    }
+  }
+  @keyframes phone-fade {
+    0%,
+    46% {
+      opacity: 1;
+    }
+    52%,
+    58% {
+      opacity: 0;
+    }
+    68%,
+    100% {
+      opacity: 1;
     }
   }
   @keyframes phone-feed {
@@ -339,6 +436,7 @@ const hm = projects.find((p) => p.slug === 'hatomaster');
 
   @media (prefers-reduced-motion: reduce) {
     .phone-tilt,
+    .phone-fade,
     .phone-feed {
       animation: none !important;
     }
@@ -348,23 +446,3 @@ const hm = projects.find((p) => p.slug === 'hatomaster');
     }
   }
 </style>
-
-<script>
-  // Pointer tilt: the phone turns slightly toward the cursor (desktop only).
-  const init = () => {
-    const stage = document.querySelector<HTMLElement>('[data-phone-stage]');
-    const tilt = stage?.querySelector<HTMLElement>('[data-phone-tilt]');
-    if (!stage || !tilt || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
-    const section = stage.closest('section') ?? stage;
-    const onMove = (e: PointerEvent) => {
-      const r = stage.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      tilt.style.setProperty('--ry', `${-28 + x * 14}deg`);
-      tilt.style.setProperty('--rx', `${14 - y * 10}deg`);
-    };
-    section.addEventListener('pointermove', onMove as EventListener);
-    document.addEventListener('astro:before-swap', () => section.removeEventListener('pointermove', onMove as EventListener), { once: true });
-  };
-  document.addEventListener('astro:page-load', init);
-</script>

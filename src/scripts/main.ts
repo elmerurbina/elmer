@@ -358,8 +358,9 @@ function setupScenes() {
         io.unobserve(e.target);
         const host = e.target as HTMLElement;
         import('./scenes').then(({ mount }) => {
+          type Kind = Parameters<typeof mount>[1];
           if (!alive) return;
-          disposers.push(mount(host, host.dataset.scene as 'skills' | 'delivery', reduceMotion()));
+          disposers.push(mount(host, host.dataset.scene as Kind, reduceMotion()));
         });
       }
     },

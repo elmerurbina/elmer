@@ -23,10 +23,13 @@ const tones = ['text-gold', 'text-forest-bright', 'text-tech-bright', 'text-tech
       <div data-reveal="fade" data-scene="skills" aria-hidden="true" class="mx-auto aspect-square w-full max-w-sm lg:col-span-5 lg:max-w-none"></div>
     </div>
 
-    <div class="mt-20 grid gap-px border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
+    <div class="relative mt-20">
+    <!-- 3D background: drifting solids (src/scripts/scenes.ts) -->
+    <div data-scene="field" aria-hidden="true" class="pointer-events-none absolute -inset-x-10 -inset-y-20"></div>
+    <div class="relative grid gap-px md:grid-cols-2 lg:grid-cols-3">
       {
         skillGroups.map((g, i) => (
-          <article data-reveal style={`--d:${(i % 3) * 90}ms`} class="group relative bg-bg p-8 transition-colors duration-500 hover:bg-surface sm:p-10">
+          <article data-reveal style={`--d:${(i % 3) * 90}ms`} class="group relative bg-bg/65 p-8 ring-1 ring-line backdrop-blur-[2px] transition-colors duration-500 hover:bg-surface/85 sm:p-10">
             <div class="flex items-start justify-between">
               <span class:list={['transition-transform duration-500 group-hover:-translate-y-0.5', tones[i]]}>
                 <Icon name={g.icon} size={26} strokeWidth={1.25} />
@@ -42,6 +45,7 @@ const tones = ['text-gold', 'text-forest-bright', 'text-tech-bright', 'text-tech
           </article>
         ))
       }
+    </div>
     </div>
   </div>
 </section>
