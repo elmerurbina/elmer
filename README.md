@@ -70,7 +70,7 @@ src/
 ├─ lib/                      ← i18n helpers, image discovery, CV generator (cv.ts)
 ├─ pages/                    ← routes: /, /es/, /projects/<slug>/, /es/projects/<slug>/, /cv/*.pdf
 ├─ scripts/main.ts           ← client-side behaviour
-├─ scripts/scenes.ts         ← three.js 3D scenes (leadership roles, skills, soft skills, project management, contact), one shared renderer, loaded on demand
+├─ scripts/scenes.ts         ← three.js 3D scenes (hero workspace with code and projects, leadership roles, skills, soft skills, project management, contact), one shared renderer, loaded on demand
 └─ styles/global.css         ← design tokens, themes, motion
 public/
 ├─ favicon.svg

@@ -29,6 +29,8 @@ const en = {
     cvSoon: 'CV coming soon',
     scroll: 'Scroll',
     visualAlt: 'A phone showing a feed of Elmer Urbina Meneses’ projects, competitions and research',
+    recognized: 'Recognized at',
+    sceneAlt: 'A 3D workspace: a laptop writing code and a monitor showing Elmer Urbina Meneses’ projects',
     phone: { title: 'Portfolio', tabs: ['Projects', 'Competitions', 'Research'], team: '7-person team', view: 'View' },
     stats: [
       { value: '7', label: 'person team led at HatoMaster' },
@@ -215,6 +217,8 @@ const es: UI = {
     cvSoon: 'CV disponible pronto',
     scroll: 'Desliza',
     visualAlt: 'Un teléfono que muestra un feed con los proyectos, competencias e investigación de Elmer Urbina Meneses',
+    recognized: 'Reconocido en',
+    sceneAlt: 'Un espacio de trabajo en 3D: una laptop escribiendo código y un monitor con los proyectos de Elmer Urbina Meneses',
     phone: { title: 'Portafolio', tabs: ['Proyectos', 'Competencias', 'Investigación'], team: 'Equipo de 7 personas', view: 'Ver' },
     stats: [
       { value: '7', label: 'personas lideradas en HatoMaster' },

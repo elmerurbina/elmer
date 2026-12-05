@@ -2,6 +2,8 @@
  * Three.js scenes, loaded on demand when a [data-scene] element nears the
  * viewport (see setupScenes in main.ts).
  *
+ *   workspace — hero: a laptop typing code, a monitor cycling through the
+ *               real projects, a phone and drifting panels.
  *   skills    — a knowledge network: nodes converge into a sphere and link up,
  *               six gold markers (one per skill group) orbit it.
  *   delivery  — three meshing gears slide into place and drive each other,
@@ -16,11 +18,17 @@
  * Rendering pauses off-screen; with reduced motion a single still frame is drawn.
  */
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-export type SceneKind = 'skills' | 'delivery' | 'founder' | 'scrum' | 'idea' | 'podium' | 'globe' | 'rings' | 'field' | 'waves';
+export type SceneKind = 'workspace' | 'skills' | 'delivery' | 'founder' | 'scrum' | 'idea' | 'podium' | 'globe' | 'rings' | 'field' | 'waves';
 
 type Palette = { gold: THREE.Color; fg: THREE.Color; muted: THREE.Color; bg: THREE.Color };
 type Built = {
+  look?: [number, number, number];
+  fog?: THREE.Fog;
+  ownLights?: boolean;
+  animateCamera?: (cam: THREE.PerspectiveCamera, t: number) => void;
+  onResize?: (aspect: number) => void;
   group: THREE.Group;
   update: (t: number, dt: number) => void;
   recolor?: (p: Palette) => void;
@@ -498,21 +506,21 @@ function buildGlobe(p: Palette): Built {
 /* Section backgrounds (faint, behind content)                         */
 /* ------------------------------------------------------------------ */
 
-/** Soft skills: interlinked rings with travellers — people working together. */
+/** Soft skills: two faint, slow interlinked rings — a quiet background. */
 function buildRings(p: Palette): Built {
   const group = new THREE.Group();
-  const loops = Array.from({ length: 5 }, (_, i) => {
+  const loops = Array.from({ length: 2 }, (_, i) => {
     const pivot = new THREE.Group();
-    pivot.rotation.set(rand(0, Math.PI), rand(0, Math.PI), rand(0, Math.PI));
-    const r = 1.9 + i * 0.28;
-    pivot.add(ring(r, i === 2 ? p.gold : p.fg, i === 2 ? 0.45 : 0.18));
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), i === 2 ? goldStd(p, 0.5) : ivoryStd(p));
+    pivot.rotation.set(i ? 1.1 : 0.4, i ? -0.5 : 0.7, i ? 0.3 : -0.2);
+    const r = 2.4 + i * 0.5;
+    pivot.add(ring(r, i ? p.gold : p.fg, i ? 0.2 : 0.1));
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 12), new THREE.MeshBasicMaterial({ color: i ? p.gold : p.fg, transparent: true, opacity: 0.35 }));
     const spin = new THREE.Group();
     dot.position.x = r;
     spin.add(dot);
     pivot.add(spin);
     group.add(pivot);
-    return { pivot, spin, speed: rand(0.15, 0.35) * (i % 2 ? 1 : -1) };
+    return { pivot, spin, speed: (i ? 0.06 : -0.045) };
   });
   return {
     group,
@@ -520,14 +528,14 @@ function buildRings(p: Palette): Built {
     update: (t) => {
       loops.forEach((l, i) => {
         l.spin.rotation.z = t * l.speed * 2;
-        l.pivot.rotation.y += 0.0008 * (i + 1);
+        l.pivot.rotation.y += 0.00025 * (i + 1);
       });
-      group.rotation.x = Math.sin(t * 0.1) * 0.2;
+      group.rotation.x = Math.sin(t * 0.05) * 0.12;
     },
   };
 }
 
-/** Technical skills: a slow field of drifting wireframe solids. */
+/** Technical skills: a few faint wireframe solids drifting very slowly. */
 function buildField(p: Palette): Built {
   const group = new THREE.Group();
   const geos = [
@@ -537,14 +545,14 @@ function buildField(p: Palette): Built {
     new THREE.DodecahedronGeometry(0.32, 0),
     new THREE.TorusGeometry(0.28, 0.05, 6, 18),
   ];
-  const fgLine = lineMat(p.fg, 0.16);
-  const goldLine = lineMat(p.gold, 0.42);
-  const items = Array.from({ length: 30 }, (_, i) => {
-    const m = new THREE.Mesh(geos[i % geos.length], i % 6 === 0 ? goldLine : fgLine);
-    const base = new THREE.Vector3(rand(-7, 7), rand(-4.5, 4.5), rand(-4, 1));
-    m.scale.setScalar(rand(0.7, 1.6));
+  const fgLine = lineMat(p.fg, 0.07);
+  const goldLine = lineMat(p.gold, 0.18);
+  const items = Array.from({ length: 9 }, (_, i) => {
+    const m = new THREE.Mesh(geos[i % geos.length], i % 3 === 0 ? goldLine : fgLine);
+    const base = new THREE.Vector3(-6.5 + (i % 5) * 3.2 + rand(-0.6, 0.6), -4.5 + i, rand(-3, 0));
+    m.scale.setScalar(rand(1.1, 1.8));
     group.add(m);
-    return { m, base, spin: new THREE.Vector3(rand(-0.4, 0.4), rand(-0.4, 0.4), 0), speed: rand(0.08, 0.2) };
+    return { m, base, spin: new THREE.Vector3(rand(-0.12, 0.12), rand(-0.12, 0.12), 0), speed: rand(0.03, 0.06) };
   });
   return {
     group,
@@ -552,7 +560,7 @@ function buildField(p: Palette): Built {
     update: (t) => {
       items.forEach(({ m, base, spin, speed }) => {
         const y = ((base.y + 4.5 + t * speed) % 9) - 4.5;
-        m.position.set(base.x + Math.sin(t * 0.3 + base.z) * 0.3, y, base.z);
+        m.position.set(base.x + Math.sin(t * 0.12 + base.z) * 0.25, y, base.z);
         m.rotation.set(t * spin.x, t * spin.y, 0);
       });
     },
@@ -598,10 +606,589 @@ function buildWaves(p: Palette): Built {
 }
 
 /* ------------------------------------------------------------------ */
+/* Hero: a floating workspace — a laptop typing code, a monitor that   */
+/* cycles through the real projects, a phone, and drifting panels      */
+/* ------------------------------------------------------------------ */
+type HeroProject = { name: string; category: string; tagline: string; status?: string };
+type HeroData = { projects: HeroProject[]; label: string; stack: string[] };
+
+const FONT_SANS = '"Inter", system-ui, sans-serif';
+const FONT_SERIF = '"Instrument Serif", Georgia, serif';
+const FONT_MONO = '"JetBrains Mono", ui-monospace, monospace';
+const INK = { bg: '#0d171c', bar: '#132128', line: '#5d6f72', text: '#e8e6df', gold: '#c6a56b', sage: '#9dbb9f', blue: '#8fb3d9', muted: '#7d8c8c' };
+
+function readHeroData(): HeroData {
+  const host = document.querySelector<HTMLElement>('[data-scene="workspace"]');
+  try {
+    return JSON.parse(host?.dataset.hero ?? '');
+  } catch {
+    return { projects: [], label: 'Projects', stack: [] };
+  }
+}
+
+function canvasTexture(w: number, h: number) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return { c, g: c.getContext('2d')!, tex };
+}
+function rr(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  g.beginPath();
+  g.roundRect(x, y, w, h, r);
+}
+function clip(g: CanvasRenderingContext2D, text: string, max: number) {
+  if (g.measureText(text).width <= max) return text;
+  while (text.length > 1 && g.measureText(text + '…').width > max) text = text.slice(0, -1);
+  return text + '…';
+}
+
+/** The code typed on the laptop, written from the real project list. */
+function codeLines(projects: HeroProject[]) {
+  const longest = Math.max(...projects.map((p) => p.name.length), 8);
+  return [
+    '# portfolio.py — Elmer Urbina Meneses',
+    'from django.db import models',
+    '',
+    'class Project(models.Model):',
+    '    name = models.CharField(max_length=80)',
+    '    status = models.CharField(max_length=60)',
+    '',
+    'PROJECTS = [',
+    ...projects.map((p) => `    "${p.name}",${' '.repeat(longest - p.name.length + 1)}${p.status ? `# ${p.status}` : ''}`.trimEnd()),
+    ']',
+    '',
+    'def ship(project):',
+    '    plan(project)',
+    '    build(project)',
+    '    return deploy(project)',
+  ];
+}
+const KEYWORDS = /^(from|import|class|def|return|for|in)$/;
+function drawCodeLine(g: CanvasRenderingContext2D, line: string, x: number, y: number) {
+  const parts = line.match(/(#.*$)|("[^"]*"?)|([A-Za-z_]\w*)|(\s+)|(.)/g) ?? [];
+  let cx = x;
+  for (const p of parts) {
+    g.fillStyle = p.startsWith('#') ? INK.muted : p.startsWith('"') ? INK.sage : KEYWORDS.test(p) ? INK.gold : /^[A-Z]/.test(p) ? INK.blue : INK.text;
+    g.fillText(p, cx, y);
+    cx += g.measureText(p).width;
+  }
+  return cx;
+}
+
+function makeCodeScreen(projects: HeroProject[]) {
+  const W = 1024;
+  const H = 640;
+  const { g, tex } = canvasTexture(W, H);
+  const lines = codeLines(projects);
+  const total = lines.reduce((n, l) => n + l.length + 1, 0);
+  let shown = -1;
+  let blink = true;
+
+  const draw = (chars: number, cursor: boolean) => {
+    g.fillStyle = INK.bg;
+    g.fillRect(0, 0, W, H);
+    // title bar + tab
+    g.fillStyle = INK.bar;
+    g.fillRect(0, 0, W, 46);
+    ['#c9675b', '#d6b25e', '#7fae78'].forEach((c, i) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(26 + i * 22, 23, 6.5, 0, Math.PI * 2);
+      g.fill();
+    });
+    g.fillStyle = INK.bg;
+    rr(g, 110, 8, 170, 38, 8);
+    g.fill();
+    g.font = `500 17px ${FONT_MONO}`;
+    g.fillStyle = INK.text;
+    g.fillText('portfolio.py', 132, 33);
+    g.fillStyle = INK.gold;
+    g.fillRect(110, 44, 170, 2);
+
+    g.font = `24px ${FONT_MONO}`;
+    g.textBaseline = 'alphabetic';
+    let left = chars;
+    const lh = 34;
+    const visible = Math.floor((H - 70) / lh);
+    // scroll once the code passes the bottom of the screen
+    let typedLines = 0;
+    for (let i = 0, n = chars; i < lines.length && n >= 0; i++) {
+      typedLines = i;
+      n -= lines[i].length + 1;
+    }
+    const first = Math.max(0, typedLines - visible + 2);
+    for (let i = 0; i < first; i++) left -= lines[i].length + 1;
+    for (let i = first; i < lines.length && left >= 0; i++) {
+      const y = 82 + (i - first) * lh;
+      const text = lines[i].slice(0, Math.max(0, left));
+      g.fillStyle = INK.line;
+      g.textAlign = 'right';
+      g.fillText(String(i + 1), 56, y);
+      g.textAlign = 'left';
+      const end = drawCodeLine(g, text, 80, y);
+      if (left <= lines[i].length && cursor) {
+        g.fillStyle = INK.gold;
+        g.fillRect(end + 2, y - 22, 12, 28);
+      }
+      left -= lines[i].length + 1;
+    }
+    tex.needsUpdate = true;
+  };
+  draw(0, true);
+
+  return {
+    tex,
+    update(t: number) {
+      // type, hold, then start again
+      const cycle = total / 30 + 5;
+      const local = t % cycle;
+      const chars = Math.min(total, Math.floor(local * 30));
+      const b = Math.floor(t * 2.2) % 2 === 0;
+      if (chars !== shown || b !== blink) {
+        shown = chars;
+        blink = b;
+        draw(chars, b);
+      }
+    },
+  };
+}
+
+function makeProjectScreen(data: HeroData) {
+  const W = 1024;
+  const H = 620;
+  const { g, tex } = canvasTexture(W, H);
+  const list = data.projects.length ? data.projects : [{ name: 'Projects', category: '', tagline: '' }];
+  let current = -1;
+  let fade = -1;
+
+  const card = (p: HeroProject, i: number) => {
+    g.textAlign = 'left';
+    g.font = `500 17px ${FONT_MONO}`;
+    g.fillStyle = INK.gold;
+    g.fillText(clip(g, p.category.toUpperCase(), 520), 64, 160);
+    g.font = `76px ${FONT_SERIF}`;
+    g.fillStyle = INK.text;
+    g.fillText(clip(g, p.name, 540), 60, 250);
+    g.font = `26px ${FONT_SANS}`;
+    g.fillStyle = '#b9c2c0';
+    const words = p.tagline.split(' ');
+    let line = '';
+    let y = 306;
+    for (const w of words) {
+      if (g.measureText(line + w).width > 500 && line) {
+        g.fillText(line.trim(), 64, y);
+        line = '';
+        y += 36;
+      }
+      line += w + ' ';
+    }
+    g.fillText(line.trim(), 64, y);
+    if (p.status) {
+      g.font = `500 18px ${FONT_MONO}`;
+      const w = g.measureText(p.status).width + 48;
+      g.strokeStyle = 'rgba(198,165,107,0.6)';
+      g.lineWidth = 2;
+      rr(g, 64, y + 40, w, 42, 21);
+      g.stroke();
+      g.fillStyle = INK.gold;
+      g.beginPath();
+      g.arc(86, y + 61, 5, 0, Math.PI * 2);
+      g.fill();
+      g.fillText(p.status, 100, y + 67);
+    }
+    // abstract interface on the right
+    const x0 = 640;
+    g.fillStyle = 'rgba(232,230,223,0.06)';
+    rr(g, x0, 110, 320, 420, 18);
+    g.fill();
+    g.fillStyle = 'rgba(198,165,107,0.22)';
+    rr(g, x0 + 24, 134, 272, 120, 12);
+    g.fill();
+    // a small bar chart that differs per project
+    for (let k = 0; k < 7; k++) {
+      const h = 22 + ((Math.sin(i * 1.7 + k * 1.3) + 1) / 2) * 70;
+      g.fillStyle = k % 3 === 0 ? INK.gold : 'rgba(232,230,223,0.35)';
+      rr(g, x0 + 44 + k * 36, 240 - h, 20, h, 4);
+      g.fill();
+    }
+    for (let k = 0; k < 4; k++) {
+      g.fillStyle = 'rgba(232,230,223,0.1)';
+      rr(g, x0 + 24, 278 + k * 60, 272, 46, 10);
+      g.fill();
+      g.fillStyle = k === i % 4 ? INK.gold : 'rgba(232,230,223,0.3)';
+      g.beginPath();
+      g.arc(x0 + 50, 301 + k * 60, 9, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(232,230,223,0.28)';
+      rr(g, x0 + 72, 295 + k * 60, 120 + ((k * 53 + i * 31) % 90), 12, 6);
+      g.fill();
+    }
+  };
+
+  const draw = (i: number, alpha: number) => {
+    const grad = g.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#11283b');
+    grad.addColorStop(1, '#0d1c22');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,0.04)';
+    g.fillRect(0, 0, W, 58);
+    g.font = `500 17px ${FONT_MONO}`;
+    g.fillStyle = INK.muted;
+    g.textAlign = 'left';
+    g.fillText(`${data.label.toUpperCase()}  /  ${String(i + 1).padStart(2, '0')}`, 64, 36);
+    g.textAlign = 'right';
+    g.fillText(`${String(i + 1).padStart(2, '0')} — ${String(list.length).padStart(2, '0')}`, W - 64, 36);
+    g.globalAlpha = alpha;
+    card(list[i], i);
+    g.globalAlpha = 1;
+    // progress dots
+    list.forEach((_, k) => {
+      g.fillStyle = k === i ? INK.gold : 'rgba(232,230,223,0.25)';
+      rr(g, 64 + k * 34, H - 52, k === i ? 26 : 10, 10, 5);
+      g.fill();
+    });
+    tex.needsUpdate = true;
+  };
+
+  return {
+    tex,
+    count: list.length,
+    update(t: number) {
+      const per = 4.5;
+      const i = Math.floor(t / per) % list.length;
+      const into = (t % per) / 0.6;
+      const a = Math.min(1, into);
+      if (i !== current || (a < 1 && a !== fade) || (a === 1 && fade !== 1)) {
+        current = i;
+        fade = a;
+        draw(i, ease(a));
+      }
+      return i;
+    },
+  };
+}
+
+function makePhoneScreen(data: HeroData) {
+  const W = 360;
+  const H = 740;
+  const { g, tex } = canvasTexture(W, H);
+  const list = data.projects;
+  let current = -1;
+  const draw = (sel: number) => {
+    g.fillStyle = '#0f1c21';
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = '#e8e6df';
+    g.font = `40px ${FONT_SERIF}`;
+    g.textAlign = 'left';
+    g.fillText(data.label, 28, 104);
+    g.fillStyle = INK.gold;
+    g.fillRect(28, 120, 40, 3);
+    list.forEach((p, k) => {
+      const y = 150 + k * 92;
+      if (y > H - 60) return;
+      const on = k === sel;
+      g.fillStyle = on ? 'rgba(198,165,107,0.16)' : 'rgba(232,230,223,0.05)';
+      rr(g, 20, y, W - 40, 78, 16);
+      g.fill();
+      g.fillStyle = on ? INK.gold : '#2a3c42';
+      g.beginPath();
+      g.arc(58, y + 39, 22, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = on ? '#101313' : '#e8e6df';
+      g.font = `600 20px ${FONT_SANS}`;
+      g.textAlign = 'center';
+      g.fillText(p.name[0], 58, y + 46);
+      g.textAlign = 'left';
+      g.fillStyle = '#e8e6df';
+      g.font = `600 21px ${FONT_SANS}`;
+      g.fillText(clip(g, p.name, 220), 94, y + 34);
+      g.fillStyle = '#8c9a99';
+      g.font = `15px ${FONT_SANS}`;
+      g.fillText(clip(g, p.status ?? p.category, 220), 94, y + 58);
+    });
+    g.fillStyle = 'rgba(232,230,223,0.35)';
+    rr(g, W / 2 - 60, H - 22, 120, 6, 3);
+    g.fill();
+    tex.needsUpdate = true;
+  };
+  return {
+    tex,
+    select(i: number) {
+      if (i !== current) {
+        current = i;
+        draw(i);
+      }
+    },
+  };
+}
+
+function makePanelTexture(kind: 'terminal' | 'stack' | 'commit', data: HeroData) {
+  const { g, tex } = canvasTexture(512, 300);
+  g.fillStyle = 'rgba(13,23,28,0.92)';
+  rr(g, 0, 0, 512, 300, 22);
+  g.fill();
+  g.strokeStyle = 'rgba(198,165,107,0.35)';
+  g.lineWidth = 2;
+  rr(g, 1, 1, 510, 298, 22);
+  g.stroke();
+  g.font = `19px ${FONT_MONO}`;
+  if (kind === 'terminal') {
+    const rows: [string, string][] = [
+      ['$ ', 'npm run build'],
+      ['✓ ', 'compiled'],
+      ['$ ', 'python manage.py test'],
+      ['✓ ', 'tests passed'],
+      ['$ ', 'git push origin main'],
+    ];
+    rows.forEach(([a, b], i) => {
+      g.fillStyle = a.startsWith('✓') ? INK.sage : INK.gold;
+      g.fillText(a, 32, 62 + i * 46);
+      g.fillStyle = INK.text;
+      g.fillText(b, 60, 62 + i * 46);
+    });
+  } else if (kind === 'stack') {
+    let x = 30;
+    let y = 50;
+    g.font = `500 20px ${FONT_SANS}`;
+    data.stack.forEach((s) => {
+      const w = g.measureText(s).width + 36;
+      if (x + w > 490) {
+        x = 30;
+        y += 62;
+      }
+      g.strokeStyle = 'rgba(232,230,223,0.3)';
+      rr(g, x, y, w, 44, 22);
+      g.stroke();
+      g.fillStyle = INK.text;
+      g.fillText(s, x + 18, y + 29);
+      x += w + 12;
+    });
+  } else {
+    // a small branch graph
+    g.strokeStyle = INK.gold;
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(60, 40);
+    g.lineTo(60, 260);
+    g.stroke();
+    g.strokeStyle = INK.sage;
+    g.beginPath();
+    g.moveTo(60, 90);
+    g.bezierCurveTo(60, 120, 120, 110, 120, 140);
+    g.lineTo(120, 190);
+    g.bezierCurveTo(120, 220, 60, 210, 60, 240);
+    g.stroke();
+    [50, 90, 160, 240].forEach((y) => {
+      g.fillStyle = INK.gold;
+      g.beginPath();
+      g.arc(60, y, 9, 0, Math.PI * 2);
+      g.fill();
+    });
+    g.fillStyle = INK.sage;
+    g.beginPath();
+    g.arc(120, 160, 9, 0, Math.PI * 2);
+    g.fill();
+    data.projects.slice(0, 4).forEach((p, i) => {
+      g.fillStyle = INK.text;
+      g.fillText(p.name, 160, 58 + i * 64);
+      g.fillStyle = 'rgba(232,230,223,0.2)';
+      rr(g, 160, 72 + i * 64, 180 + ((i * 47) % 120), 8, 4);
+      g.fill();
+    });
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildWorkspace(): Built {
+  const group = new THREE.Group();
+  const data = readHeroData();
+  const isDark = () => document.documentElement.dataset.theme !== 'light';
+
+  const shell = new THREE.MeshStandardMaterial({ color: '#c9ced1', roughness: 0.38, metalness: 0.25 });
+  const dark = new THREE.MeshStandardMaterial({ color: '#1a2226', roughness: 0.6, metalness: 0.2 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: '#c6a56b', roughness: 0.4, metalness: 0.35, emissive: '#c6a56b', emissiveIntensity: 0.15 });
+
+  /* Laptop */
+  const laptop = new THREE.Group();
+  const base = new THREE.Mesh(new RoundedBoxGeometry(4.4, 0.16, 3, 4, 0.07), shell);
+  laptop.add(base);
+  const keys = canvasTexture(512, 320);
+  keys.g.fillStyle = '#20292d';
+  keys.g.fillRect(0, 0, 512, 320);
+  for (let r = 0; r < 5; r++)
+    for (let c = 0; c < 14; c++) {
+      keys.g.fillStyle = '#0f1518';
+      rr(keys.g, 10 + c * 35.5, 12 + r * 38, 31, 32, 5);
+      keys.g.fill();
+    }
+  keys.g.fillStyle = '#0f1518';
+  rr(keys.g, 130, 204, 250, 32, 5);
+  keys.g.fill();
+  keys.g.fillStyle = '#2a3438';
+  rr(keys.g, 176, 252, 160, 62, 8);
+  keys.g.fill();
+  keys.tex.needsUpdate = true;
+  const deck = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 2.45), new THREE.MeshStandardMaterial({ map: keys.tex, roughness: 0.8 }));
+  deck.rotation.x = -Math.PI / 2;
+  deck.position.set(0, 0.085, 0.12);
+  laptop.add(deck);
+
+  const hinge = new THREE.Group();
+  hinge.position.set(0, 0.08, -1.48);
+  const lid = new THREE.Mesh(new RoundedBoxGeometry(4.4, 2.85, 0.1, 4, 0.05), shell);
+  lid.position.set(0, 1.42, -0.04);
+  const bezel = new THREE.Mesh(new THREE.PlaneGeometry(4.24, 2.69), dark);
+  bezel.position.set(0, 1.42, 0.012);
+  const code = makeCodeScreen(data.projects);
+  const codeScreen = new THREE.Mesh(new THREE.PlaneGeometry(4.04, 2.52), new THREE.MeshBasicMaterial({ map: code.tex, toneMapped: false }));
+  codeScreen.position.set(0, 1.44, 0.015);
+  hinge.add(lid, bezel, codeScreen);
+  laptop.add(hinge);
+  group.add(laptop);
+
+  /* Monitor */
+  const monitor = new THREE.Group();
+  const frame = new THREE.Mesh(new RoundedBoxGeometry(5.6, 3.5, 0.16, 4, 0.06), dark);
+  const proj = makeProjectScreen(data);
+  const projScreen = new THREE.Mesh(new THREE.PlaneGeometry(5.38, 3.26), new THREE.MeshBasicMaterial({ map: proj.tex, toneMapped: false }));
+  projScreen.position.z = 0.085;
+  const neck = new THREE.Mesh(new RoundedBoxGeometry(0.42, 2.2, 0.16, 3, 0.05), shell);
+  neck.position.set(0, -2.4, -0.25);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 0.1, 48), shell);
+  foot.position.set(0, -3.5, -0.1);
+  const accent = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.035, 0.17), goldMat);
+  accent.position.y = -1.77;
+  monitor.add(frame, projScreen, neck, foot, accent);
+  group.add(monitor);
+
+  /* Phone */
+  const phone = new THREE.Group();
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.25, 2.55, 0.12, 6, 0.16), dark);
+  const ps = makePhoneScreen(data);
+  const phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.13, 2.4), new THREE.MeshBasicMaterial({ map: ps.tex, toneMapped: false }));
+  phoneScreen.position.z = 0.065;
+  const band = new THREE.Mesh(new RoundedBoxGeometry(1.29, 2.59, 0.08, 6, 0.04), goldMat);
+  band.position.z = -0.02;
+  phone.add(band, body, phoneScreen);
+  group.add(phone);
+
+  /* Floating panels behind */
+  const panels = (['terminal', 'commit', 'stack', 'terminal'] as const).map((k, i) => {
+    const mat = new THREE.MeshBasicMaterial({ map: makePanelTexture(k, data), transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2), mat);
+    group.add(m);
+    return { m, mat, seed: i * 1.7, k };
+  });
+
+  /* Dust of light */
+  const n = 140;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) pos.set([rand(-16, 16), rand(-8, 9), rand(-18, 2)], i * 3);
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const dustMat = new THREE.PointsMaterial({ color: '#c6a56b', size: 0.06, transparent: true, opacity: 0.55, depthWrite: false });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  group.add(dust);
+
+  /* Light */
+  const hemi = new THREE.HemisphereLight('#dbe6f5', '#22303a', 1.2);
+  const sun = new THREE.DirectionalLight('#fff4e2', 2.2);
+  sun.position.set(6, 8, 7);
+  const glow = new THREE.PointLight('#c6a56b', 8, 14);
+  glow.position.set(0, -1, 4);
+  group.add(hemi, sun, glow);
+  const fog = new THREE.Fog(css('--sky-mid'), 16, 42);
+
+  const applyTheme = () => {
+    fog.color.set(css('--sky-mid'));
+    const d = isDark();
+    shell.color.set(d ? '#b9bfc3' : '#e4e7e9');
+    hemi.intensity = d ? 1.05 : 1.6;
+    dustMat.opacity = d ? 0.55 : 0.75;
+    panels.forEach((p) => (p.mat.opacity = d ? 0.28 : 0.45));
+  };
+  applyTheme();
+
+  // Layouts for wide and narrow screens, blended by aspect ratio
+  const wide = {
+    laptop: { p: [-5.5, -1.75, -1.6], r: [0.3, 0.52, 0], s: 0.82 },
+    monitor: { p: [6.9, 0.9, -3.4], r: [0, -0.55, 0], s: 0.95 },
+    phone: { p: [4.2, -1.8, 1.3], r: [0.1, -0.35, 0.12], s: 0.85 },
+  };
+  const narrow = {
+    laptop: { p: [-2.1, -6.4, -3], r: [0.45, 0.6, 0], s: 0.62 },
+    monitor: { p: [-0.35, 4.45, -6], r: [0.05, 0.22, 0], s: 0.44 },
+    phone: { p: [0.95, 2.85, 0.6], r: [0.1, -0.35, 0.14], s: 0.4 },
+  };
+  const panelSpots = [
+    [-9.5, 3.4, -10],
+    [9.8, -4.6, -11],
+    [-12, -3.2, -15],
+    [12.5, 5.4, -17],
+  ];
+  const home = { laptop: new THREE.Vector3(), monitor: new THREE.Vector3(), phone: new THREE.Vector3() };
+  const items = { laptop, monitor, phone };
+  const layout = (aspect: number) => {
+    const k = Math.min(1, Math.max(0, (aspect - 0.7) / (1.6 - 0.7)));
+    (Object.keys(items) as (keyof typeof items)[]).forEach((key) => {
+      const a = narrow[key];
+      const b = wide[key];
+      const o = items[key];
+      home[key].set(...(a.p.map((v, i) => v + (b.p[i] - v) * k) as [number, number, number]));
+      o.rotation.set(...(a.r.map((v, i) => v + (b.r[i] - v) * k) as [number, number, number]));
+      o.scale.setScalar(a.s + (b.s - a.s) * k);
+    });
+    panels.forEach((p, i) => p.m.position.set(panelSpots[i][0] * (0.45 + 0.55 * k), panelSpots[i][1], panelSpots[i][2]));
+  };
+  layout(1.7);
+
+  return {
+    group,
+    camera: [0, 0.3, 13],
+    look: [0, 0.2, 0],
+    fog,
+    ownLights: true,
+    update: (t, dt) => {
+      // intro: the laptop opens, the monitor and phone rise into place
+      const open = easeInOut((t - 0.3) / 1.6);
+      hinge.rotation.x = -Math.PI / 2 + open * (Math.PI / 2 - 0.22);
+      const rise = ease((t - 0.1) / 1.8);
+      laptop.position.copy(home.laptop).add(new THREE.Vector3(0, Math.sin(t * 0.6) * 0.12 - (1 - rise) * 2, 0));
+      monitor.position.copy(home.monitor).add(new THREE.Vector3(0, Math.sin(t * 0.5 + 1) * 0.14 - (1 - ease((t - 0.4) / 1.8)) * 3, 0));
+      phone.position.copy(home.phone).add(new THREE.Vector3(0, Math.sin(t * 0.8 + 2) * 0.16 - (1 - ease((t - 0.8) / 1.8)) * 2.5, 0));
+      phone.rotation.y += (Math.sin(t * 0.35) * 0.35 - 0.35 - phone.rotation.y) * 0.02;
+
+      if (t > 1.2) code.update(t - 1.2);
+      ps.select(proj.update(t));
+      panels.forEach((p) => {
+        p.m.position.y += Math.sin(t * 0.3 + p.seed) * dt * 0.08;
+        p.m.rotation.y = Math.sin(t * 0.2 + p.seed) * 0.15;
+      });
+      dust.rotation.y = t * 0.012;
+      dust.position.y = Math.sin(t * 0.15) * 0.3;
+      void dt;
+    },
+    animateCamera: (cam, t) => {
+      cam.position.x = Math.sin(t * 0.08) * 0.7;
+      cam.position.y = 0.3 + Math.sin(t * 0.12) * 0.2;
+      cam.lookAt(0, 0.2, 0);
+    },
+    onResize: (aspect) => layout(aspect),
+    recolor: () => applyTheme(),
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Mount: one shared WebGL renderer draws every scene into its own 2D  */
 /* canvas, so any number of scenes stays within browser context limits */
 /* ------------------------------------------------------------------ */
 const builders: Record<SceneKind, (p: Palette) => Built> = {
+  workspace: () => buildWorkspace(),
   skills: buildSkills,
   delivery: () => buildDelivery(),
   founder: buildFounder,
@@ -622,7 +1209,7 @@ const fixedPalette: Partial<Record<SceneKind, Palette>> = {
   globe: forest,
   rings: forest,
 };
-const isBackground = (k: SceneKind) => k === 'rings' || k === 'field' || k === 'waves';
+const isBackground = (k: SceneKind) => k === 'rings' || k === 'field' || k === 'waves' || k === 'workspace';
 
 type Instance = { frame: (dt: number) => void };
 let gl: { renderer: THREE.WebGLRenderer; w: number; h: number } | null = null;
@@ -672,23 +1259,23 @@ export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () =>
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const ambient = new THREE.AmbientLight(0xffffff, 0.55);
   const key = new THREE.DirectionalLight(0xfff3e0, 2.1);
   key.position.set(3, 4, 5);
   const rim = new THREE.DirectionalLight(0xbfd2ff, 0.7);
   rim.position.set(-4, -2, -3);
   const fill = new THREE.PointLight(0xffffff, 6, 12);
   fill.position.set(-2.5, 1.5, 3);
-  scene.add(key, rim, fill);
-
   const fixed = fixedPalette[kind];
   const built = builders[kind](fixed ?? readPalette());
+  if (!built.ownLights) scene.add(ambient, key, rim, fill);
+  if (built.fog) scene.fog = built.fog;
   const tilt = new THREE.Group();
   tilt.add(built.group);
   scene.add(tilt);
   const [cx, cy, cz] = built.camera ?? [0, 0, 7];
   camera.position.set(cx, cy, cz);
-  camera.lookAt(0, 0, 0);
+  camera.lookAt(...(built.look ?? [0, 0, 0]));
 
   const dprCap = isBackground(kind) ? 1.25 : 2;
   const draw = () => {
@@ -719,6 +1306,7 @@ export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () =>
     camera.aspect = w / h;
     camera.position.z = isBackground(kind) ? cz : cz * Math.max(1, 1 / camera.aspect);
     camera.updateProjectionMatrix();
+    built.onResize?.(camera.aspect);
     draw();
   };
 
@@ -738,6 +1326,7 @@ export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () =>
     frame: (dt) => {
       t += dt;
       built.update(t, dt);
+      built.animateCamera?.(camera, t);
       tilt.rotation.x += (target.x - tilt.rotation.x) * 0.05;
       tilt.rotation.y += (target.y - tilt.rotation.y) * 0.05;
       draw();
