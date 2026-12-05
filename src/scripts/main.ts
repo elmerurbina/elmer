@@ -18,6 +18,7 @@ function onPageLoad() {
   setupParallax();
   setupLightbox();
   setupContactForm();
+  setupScenes();
 }
 
 /* ---------------- Reveal on scroll ---------------- */
@@ -341,6 +342,34 @@ function setupContactForm() {
       submit.disabled = false;
       if (label && original) label.textContent = original;
     }
+  });
+}
+
+/* ---------------- 3D scenes (three.js, loaded on demand) ---------------- */
+function setupScenes() {
+  const hosts = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
+  if (!hosts.length || !('IntersectionObserver' in window)) return;
+  const disposers: (() => void)[] = [];
+  let alive = true;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const host = e.target as HTMLElement;
+        import('./scenes').then(({ mount }) => {
+          if (!alive) return;
+          disposers.push(mount(host, host.dataset.scene as 'skills' | 'delivery', reduceMotion()));
+        });
+      }
+    },
+    { rootMargin: '300px' },
+  );
+  hosts.forEach((h) => io.observe(h));
+  cleanups.push(() => {
+    alive = false;
+    io.disconnect();
+    disposers.forEach((d) => d());
   });
 }
 

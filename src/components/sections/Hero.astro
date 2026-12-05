@@ -1,7 +1,7 @@
 ---
 import Icon from '../ui/Icon.astro';
+import HeroPhone from '../ui/HeroPhone.astro';
 import BrandIcon from '../ui/BrandIcon.astro';
-import HeroOrbit from '../ui/HeroOrbit.astro';
 import { ui } from '../../data/ui';
 import { profile, links, cvPath } from '../../data/site';
 import type { Lang } from '../../lib/i18n';
@@ -78,14 +78,9 @@ const cvHref = cvPath(ui[lang].cv.file);
       </div>
     </div>
 
-    <!-- Animated monogram: the story from engineer to researcher -->
-    <div class="relative mx-auto w-full max-w-sm lg:col-span-4 lg:col-start-9 lg:max-w-none" data-parallax="0.06">
-      <div class="relative">
-        <div data-reveal="fade" style="--d:300ms" aria-hidden="true" class="absolute inset-0 translate-x-4 translate-y-4 border border-gold/50 sm:translate-x-5 sm:translate-y-5"></div>
-        <div class="glass relative aspect-square p-3 sm:p-5">
-          <HeroOrbit stages={ui[lang].about.story} label={ui[lang].about.story.join(' → ')} class="h-full w-full" />
-        </div>
-      </div>
+    <!-- Phone with a live feed of projects, competitions and research -->
+    <div class="relative mx-auto w-full max-w-md lg:col-span-5 lg:col-start-8 lg:max-w-none" data-reveal="fade" style="--d:200ms">
+      <HeroPhone lang={lang} />
       <p data-reveal style="--d:500ms" class="relative mt-10 flex items-center justify-between font-mono text-[0.65rem] tracking-[0.2em] text-muted uppercase">
         <span>{profile.university.replace(' (UNI)', '')}</span>
         <span class="text-gold">UNI</span>

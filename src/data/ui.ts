@@ -28,7 +28,8 @@ const en = {
     ctaCv: 'Download CV',
     cvSoon: 'CV coming soon',
     scroll: 'Scroll',
-    portraitAlt: 'Portrait of Elmer Urbina Meneses',
+    visualAlt: 'A phone showing a feed of Elmer Urbina Meneses’ projects, competitions and research',
+    phone: { title: 'Portfolio', tabs: ['Projects', 'Competitions', 'Research'], team: '7-person team', view: 'View' },
     stats: [
       { value: '7', label: 'person team led at HatoMaster' },
       { value: '3×', label: 'First Place, Rally Nacional' },
@@ -213,7 +214,8 @@ const es: UI = {
     ctaCv: 'Descargar CV',
     cvSoon: 'CV disponible pronto',
     scroll: 'Desliza',
-    portraitAlt: 'Retrato de Elmer Urbina Meneses',
+    visualAlt: 'Un teléfono que muestra un feed con los proyectos, competencias e investigación de Elmer Urbina Meneses',
+    phone: { title: 'Portafolio', tabs: ['Proyectos', 'Competencias', 'Investigación'], team: 'Equipo de 7 personas', view: 'Ver' },
     stats: [
       { value: '7', label: 'personas lideradas en HatoMaster' },
       { value: '3×', label: 'Primer Lugar, Rally Nacional' },
