@@ -145,7 +145,7 @@ export function buildCv(lang: Lang): Promise<Buffer> {
     ensure(40);
     const y = doc.y;
     doc.font('Helvetica-Bold').fontSize(9.8).fillColor(C.ink).text(`${tr(r.role, lang)} — `, L, y, { continued: true, width: W - 80 });
-    doc.font('Helvetica').fillColor(C.gold).text(r.context);
+    doc.font('Helvetica').fillColor(C.gold).text(r.context, { link: r.url ?? null });
     if (r.period) doc.font('Helvetica').fontSize(8.4).fillColor(C.muted).text(r.period, L + W - 80, y, { width: 80, align: 'right' });
     doc.x = L;
     body(tr(r.detail, lang), { width: W });

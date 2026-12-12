@@ -1,0 +1,264 @@
+---
+/**
+ * Private visit metrics. Needs ADMIN_PASSWORD and a Redis store (see README).
+ */
+import '../styles/global.css';
+import { report, overLimit, type Report } from '../lib/metrics';
+import { getStore } from '../lib/metrics/store';
+import { hasPassword, checkPassword, createSession, isValidSession, SESSION_COOKIE, SESSION_SECONDS } from '../lib/metrics/auth';
+
+export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('X-Frame-Options', 'DENY');
+
+const missing = [!hasPassword() && 'password', !getStore() && 'store'].filter(Boolean);
+let error = '';
+
+if (Astro.request.method === 'POST' && !missing.length) {
+  const form = await Astro.request.formData();
+  if (form.get('action') === 'logout') {
+    Astro.cookies.delete(SESSION_COOKIE, { path: '/' });
+    return Astro.redirect('/admin', 303);
+  }
+  try {
+    if (await overLimit('login', Astro.clientAddress, 10, 900)) {
+      Astro.response.status = 429;
+      error = 'Too many attempts. Try again in 15 minutes.';
+    } else if (checkPassword(String(form.get('password') ?? ''))) {
+      Astro.cookies.set(SESSION_COOKIE, createSession(), {
+        path: '/',
+        httpOnly: true,
+        secure: import.meta.env.PROD,
+        sameSite: 'strict',
+        maxAge: SESSION_SECONDS,
+      });
+      return Astro.redirect('/admin', 303);
+    } else {
+      Astro.response.status = 401;
+      error = 'Wrong password.';
+    }
+  } catch (err) {
+    console.error('admin login:', err);
+    Astro.response.status = 503;
+    error = 'The metrics store is not answering. Try again in a moment.';
+  }
+}
+
+const signedIn = !missing.length && isValidSession(Astro.cookies.get(SESSION_COOKIE)?.value);
+const ranges = [7, 30, 90];
+const asked = Number(Astro.url.searchParams.get('days'));
+const range = ranges.includes(asked) ? asked : 30;
+
+let data: Report | null = null;
+if (signedIn) {
+  try {
+    data = await report(range);
+  } catch (err) {
+    console.error('admin report:', err);
+    error = 'The metrics store is not answering. Reload in a moment.';
+  }
+}
+
+const n = new Intl.NumberFormat('en-US');
+const day = (d: string, long = false) =>
+  new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', ...(long ? { weekday: 'short' } : {}) }).format(new Date(`${d}T00:00:00Z`));
+
+// Round axis maximum: 1, 2 or 5 × 10ⁿ, and at least 4 so the ticks are whole numbers
+const peak = Math.max(4, ...(data?.days.map((d) => d.visitors) ?? []));
+const pow = 10 ** Math.floor(Math.log10(peak));
+const top = [1, 2, 4, 6, 8, 10].map((k) => k * pow).find((k) => k >= peak && k % 2 === 0) ?? peak;
+const labelEvery = range === 7 ? 1 : range === 30 ? 5 : 15;
+
+const lists = data
+  ? [
+      { title: 'Pages', unit: 'views', rows: data.pages },
+      { title: 'Where visits come from', unit: 'visits', rows: data.referrers },
+      { title: 'Countries', unit: 'visits', rows: data.countries },
+      { title: 'Devices', unit: 'visits', rows: data.devices },
+    ]
+  : [];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Site metrics</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <script is:inline>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+      <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <a href="/" class="text-sm text-muted underline-offset-4 hover:text-fg hover:underline">← Back to site</a>
+          <h1 class="mt-3 font-serif text-4xl sm:text-5xl">Site metrics</h1>
+        </div>
+        {
+          signedIn && (
+            <form method="post">
+              <input type="hidden" name="action" value="logout" />
+              <button class="cursor-pointer border border-line-strong px-4 py-2 text-sm text-fg-soft transition-colors hover:border-gold hover:text-fg">Sign out</button>
+            </form>
+          )
+        }
+      </header>
+
+      {
+        missing.length > 0 && (
+          <section class="mt-12 max-w-2xl border-t border-line-strong pt-8">
+            <h2 class="font-serif text-2xl">Finish the setup</h2>
+            <p class="mt-3 text-fg-soft">Visits are not being counted yet. In your Vercel project:</p>
+            <ol class="mt-5 list-decimal space-y-3 pl-5 text-fg-soft">
+              {missing.includes('store') && <li>Open Storage, create an Upstash for Redis database (the free plan is enough) and connect it to this project.</li>}
+              {missing.includes('password') && <li>Open Settings, then Environment Variables, and add <code class="font-mono text-sm text-fg">ADMIN_PASSWORD</code> with a long password of your choice.</li>}
+              <li>Redeploy the site.</li>
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        !missing.length && !signedIn && (
+          <form method="post" class="mt-12 max-w-sm">
+            <label for="password" class="text-sm text-fg-soft">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby={error ? 'login-error' : undefined} class="mt-2 block w-full border border-line-strong bg-surface px-4 py-3 text-fg outline-none focus:border-gold" />
+            {error && <p id="login-error" role="alert" class="mt-3 text-sm text-gold">{error}</p>}
+            <button class="btn btn-primary mt-5">Sign in</button>
+          </form>
+        )
+      }
+
+      {signedIn && error && <p role="alert" class="mt-12 text-gold">{error}</p>}
+
+      {
+        data && (
+          <>
+            <nav aria-label="Period" class="mt-10 flex gap-2">
+              {ranges.map((r) => (
+                <a href={`/admin?days=${r}`} aria-current={r === range ? 'page' : undefined} class:list={['border px-4 py-2 text-sm transition-colors', r === range ? 'border-gold text-fg' : 'border-line-strong text-muted hover:text-fg']}>
+                  {r} days
+                </a>
+              ))}
+            </nav>
+
+            <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 border-y border-line py-8 sm:grid-cols-4">
+              {[
+                ['Visitors', data.visitors],
+                ['Page views', data.views],
+                ['CV downloads', data.cv],
+                ['Visitors today', data.days.at(-1)!.visitors],
+              ].map(([label, value], i) => (
+                <div class="flex flex-col-reverse justify-end gap-1">
+                  <dt class="text-sm text-muted">{label}</dt>
+                  <dd class:list={['text-4xl font-medium tracking-tight sm:text-5xl', i > 0 && 'text-fg-soft']}>{n.format(value as number)}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <section class="mt-12" aria-labelledby="daily">
+              <h2 id="daily" class="text-lg font-medium">Visitors per day</h2>
+              {data.views === 0 ? (
+                <p class="mt-4 text-muted">No visits recorded in this period yet. New visits appear here right away; your own are skipped while you are signed in.</p>
+              ) : (
+                <>
+                  <div class="relative mt-6 ml-9 h-56" id="chart" aria-hidden="true">
+                    {[top, top / 2, 0].map((v) => (
+                      <div class="absolute inset-x-0 border-t border-line" style={`bottom:${(v / top) * 100}%`}>
+                        <span class="absolute right-full mr-3 -translate-y-1/2 text-xs text-muted tabular-nums">{n.format(v)}</span>
+                      </div>
+                    ))}
+                    <div class="absolute inset-0 flex">
+                      {data.days.map((d, i) => (
+                        <div class="group relative flex h-full flex-1 items-end justify-center" data-tip={`${day(d.date, true)}|${n.format(d.visitors)} ${d.visitors === 1 ? 'visitor' : 'visitors'}|${n.format(d.views)} page ${d.views === 1 ? 'view' : 'views'}`}>
+                          <div class="w-[calc(100%-2px)] max-w-6 rounded-t-[4px] bg-gold opacity-85 group-hover:opacity-100" style={`height:${(d.visitors / top) * 100}%`} />
+                          {(data.days.length - 1 - i) % labelEvery === 0 && <span class="absolute top-full mt-2 text-xs whitespace-nowrap text-muted">{day(d.date)}</span>}
+                        </div>
+                      ))}
+                    </div>
+                    <div id="tip" hidden class="pointer-events-none absolute z-10 border border-line-strong bg-surface px-3 py-2 text-xs whitespace-nowrap text-fg-soft" />
+                  </div>
+                  <details class="mt-12 text-sm">
+                    <summary class="cursor-pointer text-muted hover:text-fg">Show as table</summary>
+                    <table class="mt-4 w-full max-w-md text-left tabular-nums">
+                      <thead class="text-muted"><tr><th class="py-2 font-normal">Day</th><th class="py-2 text-right font-normal">Visitors</th><th class="py-2 text-right font-normal">Page views</th></tr></thead>
+                      <tbody>
+                        {[...data.days].reverse().map((d) => (
+                          <tr class="border-t border-line"><td class="py-2">{day(d.date, true)}</td><td class="py-2 text-right">{n.format(d.visitors)}</td><td class="py-2 text-right">{n.format(d.views)}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </details>
+                </>
+              )}
+            </section>
+
+            {data.views > 0 && (
+              <div class="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-2">
+                {lists.map((l) => (
+                  <section>
+                    <h2 class="flex items-baseline justify-between text-lg font-medium">{l.title}<span class="text-xs font-normal text-muted">{l.unit}</span></h2>
+                    <ul class="mt-4 space-y-3">
+                      {l.rows.slice(0, 8).map((r) => (
+                        <li>
+                          <div class="flex justify-between gap-4 text-sm"><span class="truncate text-fg-soft" title={r.label}>{r.label}</span><span class="tabular-nums">{n.format(r.count)}</span></div>
+                          <div class="mt-1.5 h-1 rounded-r-[4px] bg-gold opacity-85" style={`width:${Math.max(1, (r.count / l.rows[0].count) * 100)}%`} />
+                        </li>
+                      ))}
+                    </ul>
+                    {l.rows.length > 8 && <p class="mt-3 text-xs text-muted">and {l.rows.length - 8} more</p>}
+                  </section>
+                ))}
+              </div>
+            )}
+
+            <p class="mt-14 border-t border-line pt-6 text-sm leading-relaxed text-muted">
+              {data.allTime.since && <>Since {day(data.allTime.since)}, {data.allTime.since.slice(0, 4)}: {n.format(data.allTime.visitors)} visitors and {n.format(data.allTime.views)} page views. </>}
+              Visitors are an estimate based on network and browser, so one person on a phone and a laptop counts twice. Bots are skipped, and so are you while signed in here. Days follow Nicaragua time.
+            </p>
+          </>
+        )
+      }
+    </main>
+
+    <script>
+      // Tooltip for the daily chart (the table below it carries the same data)
+      const chart = document.getElementById('chart');
+      const tip = document.getElementById('tip');
+      if (chart && tip) {
+        chart.addEventListener('pointermove', (e) => {
+          const bar = (e.target as Element).closest<HTMLElement>('[data-tip]');
+          if (!bar) return;
+          tip.replaceChildren(
+            ...bar.dataset.tip!.split('|').map((line, i) => {
+              const el = document.createElement('div');
+              el.textContent = line;
+              if (i === 1) el.className = 'text-sm font-medium text-fg';
+              return el;
+            }),
+          );
+          tip.hidden = false;
+          const x = bar.offsetLeft + bar.offsetWidth / 2 - tip.offsetWidth / 2;
+          tip.style.left = `${Math.min(Math.max(x, 0), chart.clientWidth - tip.offsetWidth)}px`;
+          tip.style.top = '-12px';
+        });
+        chart.addEventListener('pointerleave', () => (tip.hidden = true));
+      }
+    </script>
+  </body>
+</html>

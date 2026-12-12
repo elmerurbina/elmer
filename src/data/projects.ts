@@ -138,9 +138,79 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'codetree',
+    name: 'CodeTree',
+    number: '02',
+    accent: 'green',
+    frame: 'browser',
+    category: L('Software Company · Full Stack Development · Infrastructure', 'Empresa de software · Desarrollo full stack · Infraestructura'),
+    tagline: L('Your problems, solved with software.', 'Tus problemas, resueltos con software.'),
+    summary: L(
+      'The software company I cofounded. It builds custom software, web apps and mobile apps for businesses, and I work on it full stack: backend, frontend and infrastructure.',
+      'La empresa de software que cofundé. Desarrolla software a medida, aplicaciones web y móviles para negocios, y en ella trabajo full stack: backend, frontend e infraestructura.',
+    ),
+    overview: [
+      L(
+        'CodeTree is a software company that turns business problems into working software: custom systems, web apps and mobile apps.',
+        'CodeTree es una empresa de software que convierte los problemas de un negocio en software que funciona: sistemas a medida, aplicaciones web y móviles.',
+      ),
+      L(
+        'As cofounder and full stack developer I work across the whole product: the backend, the frontend and the infrastructure it runs on.',
+        'Como cofundador y desarrollador full stack trabajo en todo el producto: el backend, el frontend y la infraestructura sobre la que funciona.',
+      ),
+      L(
+        'Its portfolio includes Sabores del Cielo, an active client with its system in production, and Karinov, now in development.',
+        'Su portafolio incluye Sabores del Cielo, un cliente activo con su sistema en producción, y Karinov, actualmente en desarrollo.',
+      ),
+    ],
+    role: L('Cofounder & Full Stack Developer', 'Cofundador y Desarrollador Full Stack'),
+    url: 'https://codetreecompany.com',
+    highlights: [
+      {
+        title: L('Backend', 'Backend'),
+        text: L('Business logic, APIs and databases behind each product.', 'Lógica de negocio, APIs y bases de datos detrás de cada producto.'),
+      },
+      {
+        title: L('Frontend', 'Frontend'),
+        text: L('The web and mobile interfaces people use every day.', 'Las interfaces web y móviles que la gente usa a diario.'),
+      },
+      {
+        title: L('Infrastructure', 'Infraestructura'),
+        text: L('Servers, deployment and keeping systems running.', 'Servidores, despliegue y mantener los sistemas funcionando.'),
+      },
+      {
+        title: L('Cofounder', 'Cofundador'),
+        text: L('Building the company itself, as well as its software.', 'Construyendo la empresa, además de su software.'),
+      },
+    ],
+    features: {
+      title: L('What CodeTree offers', 'Lo que ofrece CodeTree'),
+      items: [
+        L('Custom software development', 'Desarrollo de software a medida'),
+        L('Automation & AI', 'Automatización e IA'),
+        L('Data analysis', 'Análisis de datos'),
+        L('SaaS solutions', 'Soluciones SaaS'),
+        L('Internet of Things (IoT)', 'Internet de las cosas (IoT)'),
+        L('Cybersecurity', 'Ciberseguridad'),
+      ],
+    },
+    captions: {
+      '01-home': L('Homepage', 'Página de inicio'),
+      '02-services': L('Services', 'Servicios'),
+      '03-process': L('Six-step work process', 'Metodología de trabajo en seis pasos'),
+      '04-mission': L('Mission', 'Misión'),
+      '05-values': L('Company values', 'Valores de la empresa'),
+      '06-service-explorer': L('Service explorer', 'Explorador de servicios'),
+      '07-methodology': L('How the team delivers', 'Cómo entrega el equipo'),
+      '08-sabores-del-cielo': L('Portfolio: Sabores del Cielo, active client', 'Portafolio: Sabores del Cielo, cliente activo'),
+      '09-karinov': L('Portfolio: Karinov, in development', 'Portafolio: Karinov, en desarrollo'),
+      '10-la-cosecha': L('Portfolio: La Cosecha website', 'Portafolio: sitio web La Cosecha'),
+    },
+  },
+  {
     slug: 'karinov',
     name: 'Karinov',
-    number: '02',
+    number: '03',
     accent: 'purple',
     frame: 'phone',
     category: L(
@@ -194,7 +264,7 @@ export const projects: Project[] = [
   {
     slug: 'negocio-plus',
     name: 'Negocio+',
-    number: '03',
+    number: '04',
     accent: 'blue',
     frame: 'window',
     category: L('Desktop Development · ERP · Business Management', 'Desarrollo de escritorio · ERP · Gestión empresarial'),
@@ -235,7 +305,7 @@ export const projects: Project[] = [
   {
     slug: 'data-analysis',
     name: 'Data Analysis Project',
-    number: '04',
+    number: '05',
     accent: 'gold',
     frame: 'browser',
     category: L('Open Source · Statistical Analysis · Data Science', 'Código abierto · Análisis estadístico · Ciencia de datos'),
@@ -261,7 +331,7 @@ export const projects: Project[] = [
   {
     slug: 'signbridge',
     name: 'SignBridge',
-    number: '05',
+    number: '06',
     accent: 'purple',
     frame: 'photo',
     category: L('Computer Vision · Artificial Intelligence · Accessibility', 'Visión por computadora · Inteligencia Artificial · Accesibilidad'),
@@ -298,7 +368,7 @@ export const projects: Project[] = [
   {
     slug: 'la-cosecha',
     name: 'La Cosecha',
-    number: '06',
+    number: '07',
     accent: 'gold',
     frame: 'browser',
     category: L('Web Development · Institutional Website', 'Desarrollo web · Sitio institucional'),

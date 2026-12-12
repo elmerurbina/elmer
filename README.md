@@ -7,7 +7,7 @@ The site tells one story — **Engineer → Developer → Leader → Entrepreneu
 1. **Hero:** identity, positioning, CV download, LinkedIn and GitHub
 2. **About:** biography and the three dimensions (Engineering, Leadership, Innovation)
 3. **Leadership:** leadership roles and soft skills, on a forest-green band
-4. **Projects:** HatoMaster as the featured venture, then five more projects, each with its own case-study page and gallery
+4. **Projects:** HatoMaster as the featured venture, then six more projects, each with its own case-study page and gallery
 5. **Leadership in Innovation & Competitions:** a timeline of every edition, with photos
 6. **Research & Academic Contributions:** Programa Delfín 2026 and the publication status
 7. **Project management & delivery:** Scrum Master at HatoMaster and agile practices
@@ -22,7 +22,7 @@ The whole site is bilingual: English at `/`, Spanish at `/es/`. It also has dark
 
 | | |
 |---|---|
-| Framework | [Astro 7](https://astro.build): static output, zero JS by default |
+| Framework | [Astro 7](https://astro.build): static pages; only `/admin` and `/api/track` run on the server (`@astrojs/vercel`) |
 | Styling | [Tailwind CSS 4](https://tailwindcss.com) with design tokens as CSS variables |
 | Icons | [Lucide](https://lucide.dev) (`@lucide/astro`), plus inline SVG for brand marks |
 | Images | `astro:assets`: resized, converted to WebP, lazy-loaded, responsive `srcset` |
@@ -38,8 +38,8 @@ Requires **Node.js 20+**.
 ```bash
 npm install
 npm run dev       # http://localhost:4321
-npm run build     # static site in ./dist
-npm run preview   # serve the built site
+npm run build     # static pages in ./dist/client, Vercel output in ./.vercel/output
+npm run preview   # serve the static pages (use `npm run dev` for /admin)
 ```
 
 ---
@@ -68,9 +68,10 @@ src/
 │  └─ ProjectPage.astro      ← case-study page template
 ├─ layouts/Layout.astro      ← <head>, SEO, theme, header/footer
 ├─ lib/                      ← i18n helpers, image discovery, CV generator (cv.ts)
-├─ pages/                    ← routes: /, /es/, /projects/<slug>/, /es/projects/<slug>/, /cv/*.pdf
+│  └─ metrics/               ← visit counting, Redis store, admin session
+├─ pages/                    ← routes: /, /es/, /projects/<slug>/, /es/projects/<slug>/, /cv/*.pdf, /admin, /api/track
 ├─ scripts/main.ts           ← client-side behaviour
-├─ scripts/scenes.ts         ← three.js 3D scenes (hero workspace with code and projects, leadership roles, skills, soft skills, project management, contact), one shared renderer, loaded on demand
+├─ scripts/scenes.ts         ← three.js 3D scenes (hero workspace with code and projects, leadership roles, skills, project management, contact), one shared renderer, loaded on demand
 └─ styles/global.css         ← design tokens, themes, motion
 public/
 ├─ favicon.svg
@@ -120,13 +121,23 @@ The CV is **generated automatically at build time** from the same data files as 
 
 The "Download CV" buttons link to the PDF for the language being viewed. Edit `src/data/*` and rebuild, and the CV updates with the site. The only photo in the CV is the profile photo: the first image in `src/assets/images/portrait/`.
 
+### Visit metrics (`/admin`)
+
+`/admin` shows visitors, page views, CV downloads, top pages, referrers, countries and devices for the last 7, 30 or 90 days. To turn it on in Vercel:
+
+1. **Storage → Create Database → Upstash for Redis**, and connect it to the project. This sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. **Settings → Environment Variables:** add `ADMIN_PASSWORD` with a long password.
+3. Redeploy.
+
+Visitors get no cookies and no IP address is stored: only daily totals and an estimate of unique visitors. Bots are skipped, and so are your own visits while you are signed in. To try it locally, copy `.env.example` to `.env`, set `ADMIN_PASSWORD` and run `npm run dev`; without a database, local counts live in memory.
+
 ### Research figures
 
 Graphs from the manuscript live in `src/assets/images/research/figures/` and appear under the Delfín photos, sorted by file name. Captions are set in `figures` in `src/data/research.ts`.
 
 ### Contact form
 
-The site is static, so the form needs a form service to deliver messages:
+The contact page is static, so the form needs a form service to deliver messages:
 
 - **With a service (recommended):** create a form at [Formspree](https://formspree.io) or a compatible service. Then set the endpoint as an environment variable at build time:
 
@@ -152,7 +163,7 @@ The site shows only information that has been provided. Nothing is invented. To 
 
 - Each page has a title, description, Open Graph tags, `hreflang` alternates and Person JSON-LD.
 - **Set your domain** in `astro.config.mjs` (`site: 'https://your-domain.com'`). This turns on canonical URLs and absolute `og:url`.
-- `npm run build` produces a fully static `dist/` folder. Deploy it to any static host: Netlify, Vercel, Cloudflare Pages or GitHub Pages.
+- Deploys to Vercel. `/admin` and `/api/track` need its server functions; to host elsewhere, swap the adapter in `astro.config.mjs`.
 
 ---
 

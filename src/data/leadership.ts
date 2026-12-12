@@ -2,8 +2,8 @@ import type { Localized } from '../lib/i18n';
 
 const L = (en: string, es: string): Localized => ({ en, es });
 
-/** Leadership roles — evidence, not adjectives. */
-export const leadershipRoles: { role: Localized; context: string; detail: Localized; period?: string }[] = [
+/** Leadership roles — evidence, not adjectives. `model` is the 3D model beside it (src/scripts/scenes.ts). */
+export const leadershipRoles: { role: Localized; context: string; detail: Localized; period?: string; url?: string; model?: string }[] = [
   {
     role: L('Founder & Project Leader', 'Fundador y Líder del Proyecto'),
     context: 'HatoMaster',
@@ -11,6 +11,7 @@ export const leadershipRoles: { role: Localized; context: string; detail: Locali
       'Initiated the venture and lead a multidisciplinary team of seven across development, planning, marketing, design and business.',
       'Inicié el emprendimiento y lidero un equipo multidisciplinario de siete personas en desarrollo, planificación, marketing, diseño y negocio.',
     ),
+    model: 'founder',
   },
   {
     role: L('Scrum Master & Team Coordinator', 'Scrum Master y Coordinador del Equipo'),
@@ -19,6 +20,17 @@ export const leadershipRoles: { role: Localized; context: string; detail: Locali
       'Coordinate development activities, sprint planning and project progress.',
       'Coordino las actividades de desarrollo, la planificación de sprints y el avance del proyecto.',
     ),
+    model: 'scrum',
+  },
+  {
+    role: L('Cofounder & Full Stack Developer', 'Cofundador y Desarrollador Full Stack'),
+    context: 'CodeTree · codetreecompany.com',
+    detail: L(
+      'Cofounded this software company and work on it full stack: backend, frontend and infrastructure.',
+      'Cofundé esta empresa de software y trabajo en ella full stack: backend, frontend e infraestructura.',
+    ),
+    url: 'https://codetreecompany.com',
+    model: 'tree',
   },
   {
     role: L('Team Leader', 'Líder de Equipo'),
@@ -28,6 +40,7 @@ export const leadershipRoles: { role: Localized; context: string; detail: Locali
       'Lideré al equipo EchoNic en la competencia de innovación INNOVATON UNI 2026.',
     ),
     period: '2026',
+    model: 'idea',
   },
   {
     role: L('Team Leader', 'Líder de Equipo'),
@@ -37,6 +50,7 @@ export const leadershipRoles: { role: Localized; context: string; detail: Locali
       'Tres ediciones consecutivas liderando al equipo EchoNic: primer lugar en la sede UNI Juigalpa cada año.',
     ),
     period: '2024 — 2026',
+    model: 'podium',
   },
   {
     role: L('Team Leader', 'Líder de Equipo'),
@@ -46,6 +60,7 @@ export const leadershipRoles: { role: Localized; context: string; detail: Locali
       'Tres ediciones consecutivas liderando al equipo EchoNic: tercer lugar en la sede UNI Juigalpa cada año.',
     ),
     period: '2024 — 2026',
+    model: 'globe',
   },
 ];
 

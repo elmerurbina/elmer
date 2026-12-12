@@ -8,9 +8,8 @@
  *               six gold markers (one per skill group) orbit it.
  *   delivery  — three meshing gears slide into place and drive each other,
  *               with milestones lighting up along an orbit.
- *   founder · scrum · idea · podium · globe — one small model per leadership role.
- *   rings · field · waves — faint section backgrounds (soft skills, technical
- *               skills, contact).
+ *   founder · scrum · tree · idea · podium · globe — one small model per leadership role.
+ *   field · waves — faint section backgrounds (technical skills, contact).
  *
  * All scenes share one WebGL renderer (see mount) and draw into their own canvas.
  *
@@ -20,7 +19,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-export type SceneKind = 'workspace' | 'skills' | 'delivery' | 'founder' | 'scrum' | 'idea' | 'podium' | 'globe' | 'rings' | 'field' | 'waves';
+export type SceneKind = 'workspace' | 'skills' | 'delivery' | 'founder' | 'scrum' | 'idea' | 'podium' | 'globe' | 'tree' | 'field' | 'waves';
 
 type Palette = { gold: THREE.Color; fg: THREE.Color; muted: THREE.Color; bg: THREE.Color };
 type Built = {
@@ -502,38 +501,60 @@ function buildGlobe(p: Palette): Built {
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Section backgrounds (faint, behind content)                         */
-/* ------------------------------------------------------------------ */
-
-/** Soft skills: two faint, slow interlinked rings — a quiet background. */
-function buildRings(p: Palette): Built {
+/** CodeTree: a tree that grows from its trunk, every branch ending in a node. */
+function buildTree(p: Palette): Built {
   const group = new THREE.Group();
-  const loops = Array.from({ length: 2 }, (_, i) => {
-    const pivot = new THREE.Group();
-    pivot.rotation.set(i ? 1.1 : 0.4, i ? -0.5 : 0.7, i ? 0.3 : -0.2);
-    const r = 2.4 + i * 0.5;
-    pivot.add(ring(r, i ? p.gold : p.fg, i ? 0.2 : 0.1));
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 12), new THREE.MeshBasicMaterial({ color: i ? p.gold : p.fg, transparent: true, opacity: 0.35 }));
-    const spin = new THREE.Group();
-    dot.position.x = r;
-    spin.add(dot);
-    pivot.add(spin);
-    group.add(pivot);
-    return { pivot, spin, speed: (i ? 0.06 : -0.045) };
-  });
+  const tree = new THREE.Group();
+  const bark = ivoryStd(p);
+  const leafMat = goldStd(p, 0.35);
+  const up = new THREE.Vector3(0, 1, 0);
+  const parts: { o: THREE.Object3D; at: number; leaf: boolean }[] = [];
+  const branch = (from: THREE.Vector3, dir: THREE.Vector3, len: number, level: number) => {
+    // pivot at the base of the branch, so it grows outwards
+    const limb = new THREE.Group();
+    limb.position.copy(from);
+    limb.quaternion.setFromUnitVectors(up, dir);
+    const r = 0.06 * Math.pow(0.68, level);
+    const wood = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r, len, 10), bark);
+    wood.position.y = len / 2;
+    limb.add(wood);
+    tree.add(limb);
+    parts.push({ o: limb, at: level * 0.45, leaf: false });
+    const end = from.clone().addScaledVector(dir, len);
+    const node = new THREE.Mesh(new THREE.IcosahedronGeometry(level === 3 ? 0.095 : 0.065, 1), level === 3 ? leafMat : bark);
+    node.position.copy(end);
+    tree.add(node);
+    parts.push({ o: node, at: level * 0.45 + 0.4, leaf: level === 3 });
+    if (level === 3) return;
+    const n = level === 0 ? 3 : 2;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + level * 1.1;
+      const spread = 1.05;
+      const next = new THREE.Vector3(Math.cos(a) * spread, 1, Math.sin(a) * spread).normalize().lerp(dir, 0.2).normalize();
+      branch(end, next, len * 0.72, level + 1);
+    }
+  };
+  branch(new THREE.Vector3(0, -1.15, 0), up.clone(), 0.8, 0);
+  const ground = ring(0.62, p.gold, 0.45);
+  ground.rotation.x = Math.PI / 2;
+  ground.position.y = -1.15;
+  group.add(tree, ground);
   return {
     group,
-    camera: [0, 0, 9],
+    camera: [0, 0.35, 5.2],
     update: (t) => {
-      loops.forEach((l, i) => {
-        l.spin.rotation.z = t * l.speed * 2;
-        l.pivot.rotation.y += 0.00025 * (i + 1);
+      tree.rotation.y = t * 0.35;
+      parts.forEach(({ o, at, leaf }, i) => {
+        const grow = Math.max(0.001, ease((t - at) / 0.7));
+        o.scale.setScalar(leaf ? grow * (1 + 0.18 * Math.sin(t * 2 + i)) : grow);
       });
-      group.rotation.x = Math.sin(t * 0.05) * 0.12;
     },
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Section backgrounds (faint, behind content)                         */
+/* ------------------------------------------------------------------ */
 
 /** Technical skills: a few faint wireframe solids drifting very slowly. */
 function buildField(p: Palette): Built {
@@ -887,28 +908,29 @@ function makePhoneScreen(data: HeroData) {
     g.fillText(data.label, 28, 104);
     g.fillStyle = INK.gold;
     g.fillRect(28, 120, 40, 3);
+    const step = Math.min(92, (H - 190) / Math.max(1, list.length));
     list.forEach((p, k) => {
-      const y = 150 + k * 92;
-      if (y > H - 60) return;
+      const y = 150 + k * step;
+      const mid = y + (step - 14) / 2;
       const on = k === sel;
       g.fillStyle = on ? 'rgba(198,165,107,0.16)' : 'rgba(232,230,223,0.05)';
-      rr(g, 20, y, W - 40, 78, 16);
+      rr(g, 20, y, W - 40, step - 14, 16);
       g.fill();
       g.fillStyle = on ? INK.gold : '#2a3c42';
       g.beginPath();
-      g.arc(58, y + 39, 22, 0, Math.PI * 2);
+      g.arc(58, mid, Math.min(22, step / 3.6), 0, Math.PI * 2);
       g.fill();
       g.fillStyle = on ? '#101313' : '#e8e6df';
       g.font = `600 20px ${FONT_SANS}`;
       g.textAlign = 'center';
-      g.fillText(p.name[0], 58, y + 46);
+      g.fillText(p.name[0], 58, mid + 7);
       g.textAlign = 'left';
       g.fillStyle = '#e8e6df';
       g.font = `600 21px ${FONT_SANS}`;
-      g.fillText(clip(g, p.name, 220), 94, y + 34);
+      g.fillText(clip(g, p.name, 220), 94, mid - 4);
       g.fillStyle = '#8c9a99';
       g.font = `15px ${FONT_SANS}`;
-      g.fillText(clip(g, p.status ?? p.category, 220), 94, y + 58);
+      g.fillText(clip(g, p.status ?? p.category, 220), 94, mid + 18);
     });
     g.fillStyle = 'rgba(232,230,223,0.35)';
     rr(g, W / 2 - 60, H - 22, 120, 6, 3);
@@ -1114,9 +1136,9 @@ function buildWorkspace(): Built {
   };
   applyTheme();
 
-  // Layouts for wide and narrow screens, blended by aspect ratio
+  // Layouts for wide screens and for phones
   const wide = {
-    laptop: { p: [-5.5, -1.75, -1.6], r: [0.3, 0.52, 0], s: 0.82 },
+    laptop: { p: [-5.8, -2, -1.6], r: [0.3, 0.52, 0], s: 0.82 },
     monitor: { p: [6.9, 0.9, -3.4], r: [0, -0.55, 0], s: 0.95 },
     phone: { p: [4.2, -1.8, 1.3], r: [0.1, -0.35, 0.12], s: 0.85 },
   };
@@ -1134,14 +1156,17 @@ function buildWorkspace(): Built {
   const home = { laptop: new THREE.Vector3(), monitor: new THREE.Vector3(), phone: new THREE.Vector3() };
   const items = { laptop, monitor, phone };
   const layout = (aspect: number) => {
-    const k = Math.min(1, Math.max(0, (aspect - 0.7) / (1.6 - 0.7)));
+    // phones have a free band above the text (Hero.astro); anywhere wider the
+    // devices keep to the edges, and move up/down and shrink as the space narrows
+    const phoneLayout = aspect < 0.62;
+    const k = phoneLayout ? 0 : Math.min(1, aspect / 1.78);
+    const away = { laptop: -3.2, monitor: 4.6, phone: -4.2 };
     (Object.keys(items) as (keyof typeof items)[]).forEach((key) => {
-      const a = narrow[key];
-      const b = wide[key];
-      const o = items[key];
-      home[key].set(...(a.p.map((v, i) => v + (b.p[i] - v) * k) as [number, number, number]));
-      o.rotation.set(...(a.r.map((v, i) => v + (b.r[i] - v) * k) as [number, number, number]));
-      o.scale.setScalar(a.s + (b.s - a.s) * k);
+      const spot = phoneLayout ? narrow[key] : wide[key];
+      const [x, y, z] = spot.p;
+      home[key].set(phoneLayout ? x : x * k + Math.sign(x) * (1 - k) * 2, phoneLayout ? y : y + away[key] * (1 - k), z);
+      items[key].rotation.set(spot.r[0], spot.r[1], spot.r[2]);
+      items[key].scale.setScalar(phoneLayout ? spot.s : spot.s * (0.4 + 0.6 * k));
     });
     panels.forEach((p, i) => p.m.position.set(panelSpots[i][0] * (0.45 + 0.55 * k), panelSpots[i][1], panelSpots[i][2]));
   };
@@ -1196,7 +1221,7 @@ const builders: Record<SceneKind, (p: Palette) => Built> = {
   idea: buildIdea,
   podium: buildPodium,
   globe: buildGlobe,
-  rings: buildRings,
+  tree: buildTree,
   field: buildField,
   waves: buildWaves,
 };
@@ -1207,9 +1232,9 @@ const fixedPalette: Partial<Record<SceneKind, Palette>> = {
   idea: forest,
   podium: forest,
   globe: forest,
-  rings: forest,
+  tree: forest,
 };
-const isBackground = (k: SceneKind) => k === 'rings' || k === 'field' || k === 'waves' || k === 'workspace';
+const isBackground = (k: SceneKind) => k === 'field' || k === 'waves' || k === 'workspace';
 
 type Instance = { frame: (dt: number) => void };
 let gl: { renderer: THREE.WebGLRenderer; w: number; h: number } | null = null;
@@ -1229,10 +1254,20 @@ function sharedRenderer() {
 }
 function tick(now: number) {
   // real time, but a long gap (tab hidden) counts as one short step
-  const gap = (now - last) / 1000;
+  // and never runs backwards: on a busy first load the frame timestamp can be
+  // older than the performance.now() taken in activate()
+  const gap = Math.max(0, (now - last) / 1000);
   const dt = gap > 1 ? 0.05 : gap;
   last = now;
-  active.forEach((i) => i.frame(dt));
+  active.forEach((i) => {
+    try {
+      i.frame(dt);
+    } catch (err) {
+      // one broken scene must not stop the others
+      active.delete(i);
+      console.error(err);
+    }
+  });
   raf = active.size ? requestAnimationFrame(tick) : 0;
 }
 function activate(i: Instance) {
@@ -1307,6 +1342,8 @@ export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () =>
     camera.position.z = isBackground(kind) ? cz : cz * Math.max(1, 1 / camera.aspect);
     camera.updateProjectionMatrix();
     built.onResize?.(camera.aspect);
+    // place everything before drawing, so the first frame is already laid out
+    built.update(t, 0);
     draw();
   };
 
@@ -1321,7 +1358,8 @@ export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () =>
   const tiltable = !still && !isBackground(kind);
   if (tiltable) section.addEventListener('pointermove', onPointer as EventListener);
 
-  let t = 0;
+  // With reduced motion, show one representative frame
+  let t = still ? (kind === 'skills' ? 7 : 4) : 0;
   const inst: Instance = {
     frame: (dt) => {
       t += dt;
@@ -1336,7 +1374,6 @@ export function mount(host: HTMLElement, kind: SceneKind, still: boolean): () =>
   const ro = new ResizeObserver(resize);
   ro.observe(host);
 
-  if (still) built.update(kind === 'skills' ? 7 : 4, 0);
   resize();
 
   let inView = false;

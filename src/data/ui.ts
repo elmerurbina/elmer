@@ -4,7 +4,7 @@ const en = {
   meta: {
     title: 'Elmer Urbina Meneses — Systems Engineer, Technology Entrepreneur & Project Leader',
     description:
-      'Portfolio of Elmer Urbina Meneses: founder and project leader of HatoMaster, software developer building real products for businesses and communities in Nicaragua, and Systems Engineering student at UNI.',
+      'Portfolio of Elmer Urbina Meneses: founder and project leader of HatoMaster, cofounder and full stack developer at CodeTree, building real products for businesses and communities in Nicaragua, and Systems Engineering student at UNI.',
   },
   nav: {
     about: 'About',
@@ -20,8 +20,8 @@ const en = {
     skip: 'Skip to content',
   },
   hero: {
-    eyebrow: 'Founder of HatoMaster · Nicaragua',
-    roles: ['Systems Engineer', 'Technology Entrepreneur', 'Software Developer', 'Project Leader'],
+    eyebrow: 'Founder of HatoMaster · Cofounder of CodeTree',
+    roles: ['Systems Engineer', 'Technology Entrepreneur', 'Full Stack Developer', 'Project Leader'],
     statement: 'I build technology, lead teams, and transform ideas into solutions with real-world impact.',
     secondary: 'Engineering ideas into technology. Leading innovation through execution.',
     ctaProjects: 'Explore my projects',
@@ -42,7 +42,7 @@ const en = {
     eyebrow: '01 — About',
     title: 'Engineer by training. Builder by choice. Leader by practice.',
     bio: [
-      'I build software that people actually use. I founded and lead HatoMaster, a livestock farm management platform heading to market in January 2027, where I coordinate a seven-person team and develop the backend. I have also built Negocio+, a desktop ERP for commercial operations, and La Cosecha, a live website for a church community, and I am the technical lead of Karinov, a booking app for businesses now in development.',
+      'I build software that people actually use. I founded and lead HatoMaster, a livestock farm management platform heading to market in January 2027, where I coordinate a seven-person team and develop the backend. I am also cofounder and full stack developer at CodeTree, a software company, where I work on backend, frontend and infrastructure. I have also built Negocio+, a desktop ERP for commercial operations, and La Cosecha, a live website for a church community, and I am the technical lead of Karinov, a booking app for businesses now in development.',
       'My work spans backend and web development, native Android apps with Kotlin, computer vision and data analysis — always aimed at real problems, especially in sectors where digital transformation creates significant opportunities. Alongside it, I am completing a Systems Engineering degree at Universidad Nacional de Ingeniería (UNI), Nicaragua, with four years (eight semesters) approved.',
       'An important part of my development has been taking on leadership: turning ideas into executable projects and coordinating people with different technical and professional backgrounds.',
     ],
@@ -192,7 +192,7 @@ const es: UI = {
   meta: {
     title: 'Elmer Urbina Meneses — Ingeniero de Sistemas, Emprendedor Tecnológico y Líder de Proyectos',
     description:
-      'Portafolio de Elmer Urbina Meneses: fundador y líder de proyecto de HatoMaster, desarrollador de software que construye productos reales para negocios y comunidades en Nicaragua, y estudiante de Ingeniería de Sistemas en la UNI.',
+      'Portafolio de Elmer Urbina Meneses: fundador y líder de proyecto de HatoMaster, cofundador y desarrollador full stack en CodeTree, que construye productos reales para negocios y comunidades en Nicaragua, y estudiante de Ingeniería de Sistemas en la UNI.',
   },
   nav: {
     about: 'Perfil',
@@ -208,8 +208,8 @@ const es: UI = {
     skip: 'Saltar al contenido',
   },
   hero: {
-    eyebrow: 'Fundador de HatoMaster · Nicaragua',
-    roles: ['Ingeniero de Sistemas', 'Emprendedor Tecnológico', 'Desarrollador de Software', 'Líder de Proyectos'],
+    eyebrow: 'Fundador de HatoMaster · Cofundador de CodeTree',
+    roles: ['Ingeniero de Sistemas', 'Emprendedor Tecnológico', 'Desarrollador Full Stack', 'Líder de Proyectos'],
     statement: 'Construyo tecnología, lidero equipos y transformo ideas en soluciones con impacto real.',
     secondary: 'Convirtiendo ideas en tecnología. Liderando la innovación a través de la ejecución.',
     ctaProjects: 'Explorar mis proyectos',
@@ -230,7 +230,7 @@ const es: UI = {
     eyebrow: '01 — Perfil',
     title: 'Ingeniero por formación. Constructor por elección. Líder en la práctica.',
     bio: [
-      'Construyo software que la gente realmente usa. Fundé y lidero HatoMaster, una plataforma de gestión ganadera que llegará al mercado en enero de 2027, donde coordino un equipo de siete personas y desarrollo el backend. También he construido Negocio+, un ERP de escritorio para operaciones comerciales, y La Cosecha, un sitio web en línea para una comunidad de iglesia, y soy el líder técnico de Karinov, una app de reservas para negocios actualmente en desarrollo.',
+      'Construyo software que la gente realmente usa. Fundé y lidero HatoMaster, una plataforma de gestión ganadera que llegará al mercado en enero de 2027, donde coordino un equipo de siete personas y desarrollo el backend. Además, soy cofundador y desarrollador full stack en CodeTree, una empresa de software, donde trabajo en backend, frontend e infraestructura. También he construido Negocio+, un ERP de escritorio para operaciones comerciales, y La Cosecha, un sitio web en línea para una comunidad de iglesia, y soy el líder técnico de Karinov, una app de reservas para negocios actualmente en desarrollo.',
       'Mi trabajo abarca desarrollo backend y web, apps nativas para Android con Kotlin, visión por computadora y análisis de datos, siempre orientado a problemas reales, sobre todo en sectores donde la transformación digital crea grandes oportunidades. Paralelamente, curso Ingeniería de Sistemas en la Universidad Nacional de Ingeniería (UNI), Nicaragua, con cuatro años (ocho semestres) aprobados.',
       'Una parte importante de mi desarrollo ha sido asumir responsabilidades de liderazgo: transformar ideas en proyectos ejecutables y coordinar personas con distintos perfiles técnicos y profesionales.',
     ],

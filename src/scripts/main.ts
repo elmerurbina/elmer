@@ -19,6 +19,7 @@ function onPageLoad() {
   setupLightbox();
   setupContactForm();
   setupScenes();
+  trackView();
 }
 
 /* ---------------- Reveal on scroll ---------------- */
@@ -373,5 +374,20 @@ function setupScenes() {
     disposers.forEach((d) => d());
   });
 }
+
+/* ---------------- Visit metrics (see /admin) ---------------- */
+let entry = true;
+function track(event: Record<string, unknown>) {
+  navigator.sendBeacon?.('/api/track', JSON.stringify(event));
+}
+function trackView() {
+  // document.referrer stays the same across view transitions, so it only counts once
+  track({ type: 'view', path: location.pathname, entry, referrer: entry ? document.referrer : '' });
+  entry = false;
+}
+document.addEventListener('click', (e) => {
+  const link = (e.target as Element).closest?.('a[href^="/cv/"]');
+  if (link) track({ type: 'cv', lang: document.documentElement.lang });
+});
 
 document.addEventListener('astro:page-load', onPageLoad);
