@@ -7,7 +7,7 @@ The site tells one story — **Engineer → Developer → Leader → Entrepreneu
 1. **Hero:** identity, positioning, CV download, LinkedIn and GitHub
 2. **About:** biography and the three dimensions (Engineering, Leadership, Innovation)
 3. **Leadership:** leadership roles and soft skills, on a forest-green band
-4. **Projects:** HatoMaster as the featured venture, then six more projects, each with its own case-study page and gallery
+4. **Projects:** HatoMaster as the featured venture, then five more projects, each with its own case-study page and gallery
 5. **Leadership in Innovation & Competitions:** a timeline of every edition, with photos
 6. **Research & Academic Contributions:** Programa Delfín 2026 and the publication status
 7. **Project management & delivery:** Scrum Master at HatoMaster and agile practices
