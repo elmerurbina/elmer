@@ -12,6 +12,7 @@ export const links = {
   email: 'elmerurbina570@gmail.com',
   linkedin: 'https://www.linkedin.com/in/elmer-urbina-meneses-290a3b208',
   github: 'https://github.com/elmerurbina',
+  aiLounge: 'https://lounge.ai/@elmerurbina',
 };
 
 /** The CV is generated from the site data at build time, one PDF per language. */
